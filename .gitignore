@@ -1,0 +1,20 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+.claude/
+
+# course handout (not ours to publish)
+Class Project-II Final Project Vision.pdf
+
+# data artifacts (large) - rebuild with the steps in README
+data/raw/*
+data/images/*
+data/index/*
+data/processed/*
+!data/**/.gitkeep
+# keep the small evaluation results so the README numbers are reproducible
+!data/processed/*.json
+!data/processed/*.csv

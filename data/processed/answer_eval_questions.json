@@ -1,0 +1,432 @@
+[
+  {
+    "type": "text",
+    "pos": 6462,
+    "name": "Interior Illusions Plus ii00426sm Coin, Piggy Banks, Home Décor, Iridescent",
+    "question": "What is the Interior Illusions Plus ii00426sm Coin made of?",
+    "reference": "The Interior Illusions Plus ii00426sm Coin is made of ceramic."
+  },
+  {
+    "type": "text",
+    "pos": 7064,
+    "name": "E-flite 13G Digital Servo, EFLR7156",
+    "question": "What is the recommended age for using the E-flite 13G Digital Servo?",
+    "reference": "The manufacturer recommends it for users 14 years and up."
+  },
+  {
+    "type": "text",
+    "pos": 684,
+    "name": "MasterPieces The Right Fit Kids Jigsaw Puzzle, 101 Things to Spot in the Woods, Tillywig Top Fun Award, 101 Piece, For Age 6+",
+    "question": "What is the recommended age for the MasterPieces 101 Things to Spot in the Woods Puzzle?",
+    "reference": "The manufacturer recommended age is 6 years and up."
+  },
+  {
+    "type": "text",
+    "pos": 4350,
+    "name": "Battat – Take-Apart Airplane – Colorful Take-Apart Toy Airplane for Kids Aged 3 and Up (25pc)",
+    "question": "Does the Battat take-apart airplane require batteries?",
+    "reference": "The toy airplane requires 2 x AA batteries."
+  },
+  {
+    "type": "text",
+    "pos": 8625,
+    "name": "MightySkins Skin Compatible with DJI Ryze Tello Drone - Retro Controllers 3 ; Protective, Durable, and Unique Vinyl Decal wrap Cover ; Easy to Apply, Remove, and Change Styles ; Made in The USA",
+    "question": "What material is the MightySkins skin made of?",
+    "reference": "MightySkins is not made of rubber, silicone, or plastic."
+  },
+  {
+    "type": "text",
+    "pos": 8184,
+    "name": "Funko Predator Reaction Figure - Open Mouth Predator",
+    "question": "What is the size of the Funko Predator Reaction Figure - Open Mouth Predator?",
+    "reference": "The product dimensions are 1.5x1.5x3.8 inches."
+  },
+  {
+    "type": "text",
+    "pos": 6793,
+    "name": "PRANG Refill Pans for Oval Watercolor Paint Set, 12 Pans per Box, Black (00808)",
+    "question": "What are the refill pans for?",
+    "reference": "They are for the Oval Watercolor Paint Set."
+  },
+  {
+    "type": "text",
+    "pos": 5096,
+    "name": "Marvel Avengers Endgame Bench with Storage, 30” Toy Chest and Trunk",
+    "question": "What is the Marvel Avengers Endgame Bench made of?",
+    "reference": "The Marvel Avengers Endgame Bench is made of polycanvas."
+  },
+  {
+    "type": "text",
+    "pos": 8021,
+    "name": "Swing Set Stuff Commercial Rubber Belt Seat with Chains & Hooks SSS Logo Sticker Playground Swing, Yellow",
+    "question": "What is the working load of the chains on the rubber belt seat?",
+    "reference": "The chain has a working load of 750 pounds each."
+  },
+  {
+    "type": "text",
+    "pos": 6013,
+    "name": "littleBits Gizmos & Gadgets Kit, 2nd Edition",
+    "question": "Does the littleBits Gizmos & Gadgets Kit require a smartphone or tablet?",
+    "reference": "A smartphone or tablet is not included, but it is required to control the inventions created with the kit."
+  },
+  {
+    "type": "text",
+    "pos": 9865,
+    "name": "COBI Historical Collection SD.Kfz. 165 Hummel",
+    "question": "What is the recommended age for the COBI Historical Collection SD.Kfz. 165 Hummel?",
+    "reference": "The manufacturer recommends it for children aged 7-15 years."
+  },
+  {
+    "type": "text",
+    "pos": 3663,
+    "name": "The Incredibles 2 Mr. Incredible Action Figure, 18 Inches Tall!",
+    "question": "What is the height of the Mr. Incredible action figure?",
+    "reference": "The Mr. Incredible action figure stands 18 inches tall."
+  },
+  {
+    "type": "text",
+    "pos": 8510,
+    "name": "Day of The Dead Plastic Table Cover",
+    "question": "How big is the Day of the Dead Plastic Table Cover?",
+    "reference": "The Day of the Dead Plastic Table Cover measures 54 inches by 102 inches."
+  },
+  {
+    "type": "text",
+    "pos": 2336,
+    "name": "amscan Valentine's Day Plastic Puzzle Cube Party Toy Favor Set (1 Piece), 1 1/8\" x 1 1/8\" x 1 1/8\", Multicolor",
+    "question": "What size are the Valentine's Day Puzzle Cubes?",
+    "reference": "The Valentine's Day Puzzle Cubes measure 1 1/8 inches x 1 1/8 inches x 1 1/8 inches."
+  },
+  {
+    "type": "text",
+    "pos": 4733,
+    "name": "Rubie's Kid's Wizard Of Oz Tin ManCostume, Large, Age 8 - 10 years, HEIGHT 4’ 8” - 5' 0\"",
+    "question": "What is the Tin Man costume's recommended age range?",
+    "reference": "The manufacturer recommends it for children aged 8-10 years."
+  },
+  {
+    "type": "text",
+    "pos": 2344,
+    "name": "Hedstrom 56-82271 Ultimate Spiderman Bop Bag and Gloves Combo Set, 36 inch",
+    "question": "Does the Hedstrom Ultimate Spiderman Bop Bag and Gloves Combo Set include a pair of punching gloves?",
+    "reference": "Yes, the set includes (1) pair of punching gloves."
+  },
+  {
+    "type": "text",
+    "pos": 1592,
+    "name": "Rubie's DC Superhero Girl's Harley Quinn Costume, Medium",
+    "question": "What comes with the Rubie's DC Superhero Girl's Harley Quinn Costume, Medium?",
+    "reference": "The costume includes a top, shorts with attached leggings, an eye mask, a wrist band, and a belt."
+  },
+  {
+    "type": "text",
+    "pos": 4207,
+    "name": "Vornheim: The Complete City Kit",
+    "question": "What edition games can I use with the Vornheim City Kit?",
+    "reference": "You can use the Vornheim City Kit with any edition game."
+  },
+  {
+    "type": "text",
+    "pos": 8994,
+    "name": "Schwinn Classic Sting-Ray Fair Lady Girl's Single-Speed Bicycle, Featuring 13-Inch/Small Step-Through Steel Frame, Rear Coaster Brake, High-Rise Ape Handlebars, and 20-Inch Wheels, Purple",
+    "question": "What is the frame material of the Schwinn Classic Sting-Ray Fair Lady Girl's Single-Speed Bicycle?",
+    "reference": "Features the iconic Schwinn Fair Lady steel frame and rigid fork."
+  },
+  {
+    "type": "text",
+    "pos": 2465,
+    "name": "Trend Enterprises Alphabet Pocket Flash Cards",
+    "question": "What is the size of the Trend Enterprises Alphabet Pocket Flash Cards?",
+    "reference": "The cards are 3 1/8 inches by 5 1/4 inches in size."
+  },
+  {
+    "type": "text",
+    "pos": 5212,
+    "name": "C&D Visionary S-8078-M Stickers-Self Adhesive Action Figure",
+    "question": "What is the C&D Visionary S-8078-M sticker suitable for?",
+    "reference": "Sticker is great for Walls, Doors, Desks, Guitars, Cars, Windows, and Notebooks."
+  },
+  {
+    "type": "text",
+    "pos": 1659,
+    "name": "Ceaco Undersea Glow Journey of The Sea Turtles Jigsaw Puzzle",
+    "question": "How big is the Ceaco Undersea Glow Journey of The Sea Turtles Jigsaw Puzzle when assembled?",
+    "reference": "The puzzle assembled is 15 inches by 11 inches."
+  },
+  {
+    "type": "text",
+    "pos": 1242,
+    "name": "Lord of the Rings LCG: Race Across Harad",
+    "question": "What cards are included in the Lord of the Rings LCG: Race Across Harad product?",
+    "reference": "The product includes three copies each of nine different player cards."
+  },
+  {
+    "type": "text",
+    "pos": 5549,
+    "name": "Airfield Concrete Tarmac Section 1/48",
+    "question": "Does the Airfield Concrete Tarmac Section 1/48 have any painted details?",
+    "reference": "The Airfield Concrete Tarmac Section 1/48 is an unpainted resin base."
+  },
+  {
+    "type": "text",
+    "pos": 7945,
+    "name": "Star Wars Scream Saber Lightsaber Toy, Record Your Own Inventive Lightsaber Sounds & Pretend to Battle, for Kids Roleplay Ages 4 & Up",
+    "question": "What batteries are required for the Star Wars Scream Saber Lightsaber Toy?",
+    "reference": "Three AA batteries are required, and they are included."
+  },
+  {
+    "type": "text",
+    "pos": 9462,
+    "name": "Legaré Furniture Children's Race Car Standard Bed Frame for Kids, Blue and White, Twin Size",
+    "question": "What material is the Legaré Kid's Twin Race Car Bed frame made of?",
+    "reference": "The bed frame is constructed of sturdy 15mm composite wood."
+  },
+  {
+    "type": "text",
+    "pos": 1690,
+    "name": "Forum Novelties Women's Big Baby Oversized Costume Bib and Bonnet Set",
+    "question": "What is the Forum Novelties Women's Big Baby Oversized Costume Bib and Bonnet Set made of?",
+    "reference": "The Forum Novelties Women's Big Baby Oversized Costume Bib and Bonnet Set is made of 100% Polyester."
+  },
+  {
+    "type": "text",
+    "pos": 5943,
+    "name": "Mega Bloks Building Basics Take Along Builder Set",
+    "question": "What is the recommended age range for the Mega Bloks Building Basics Take Along Builder Set?",
+    "reference": "The manufacturer recommends it for children aged 1 to 5."
+  },
+  {
+    "type": "text",
+    "pos": 7294,
+    "name": "Transformers Toys Studio Series 38 Voyager Class Bumblebee Movie Optimus Prime Action Figure - Ages 8 and Up, 6.5-inch",
+    "question": "What scale is the Studio Series 38 Voyager Class Optimus Prime action figure?",
+    "reference": "The figure scale reflects the character’s size in the world of Transformers: Bumblebee."
+  },
+  {
+    "type": "text",
+    "pos": 5314,
+    "name": "Sports Novelties Face Paint Stick (Pack of 2)",
+    "question": "Can I use the Sports Novelties Face Paint Stick to paint my face at a game outside the US?",
+    "reference": "International Shipping: This item can be shipped to select countries outside of the U.S. Learn More"
+  },
+  {
+    "type": "text",
+    "pos": 3430,
+    "name": "Melissa & Doug Wooden Magnets Set - Animals and Dinosaurs With 40 Wooden Magnets",
+    "question": "What is the age range recommended for the Melissa & Doug Wooden Magnets Set - Animals and Dinosaurs With 40 Wooden Magnets?",
+    "reference": "The recommended age rating is 2 Years and up."
+  },
+  {
+    "type": "text",
+    "pos": 9341,
+    "name": "Swing Set Stuff Commercial Rubber Belt Seat with SSS Logo Sticker, Red",
+    "question": "Does the Swing Set Stuff Commercial Rubber Belt Seat come with chain?",
+    "reference": "No, it does not include chain."
+  },
+  {
+    "type": "text",
+    "pos": 8029,
+    "name": "HPI Racing 102514 HD Drive Gear 18-23 Tooth (1m)",
+    "question": "What material is the HPI Racing HD Drive Gear made from?",
+    "reference": "It is made from tough machine cut steel for extra durability."
+  },
+  {
+    "type": "text",
+    "pos": 7439,
+    "name": "Rubie's Costume Face Painting Sticks",
+    "question": "Are the Rubie's Costume Face Painting Sticks water soluble?",
+    "reference": "The 5 face paint sticks are water soluble."
+  },
+  {
+    "type": "text",
+    "pos": 8799,
+    "name": "Bachmann Trains Sitting Passengers",
+    "question": "How many pieces are in the Bachmann Trains Sitting Passengers set?",
+    "reference": "The Bachmann Trains Sitting Passengers set is a 6 piece set."
+  },
+  {
+    "type": "text",
+    "pos": 4375,
+    "name": "Disney \"Cars 2\" Paint By Numbers, Party Favor",
+    "question": "What is included in the Disney 'Cars 2' Paint By Numbers kit?",
+    "reference": "The kit contents include 1 poster, 5 paint pods, and 1 paint brush."
+  },
+  {
+    "type": "text",
+    "pos": 1050,
+    "name": "Jay Franco Harry Potter Spellbound 3 Piece Twin Sheet Set",
+    "question": "What material is the Jay Franco Harry Potter Spellbound sheet set made of?",
+    "reference": "The Jay Franco Harry Potter Spellbound sheet set is made from 100% polyester microfiber."
+  },
+  {
+    "type": "text",
+    "pos": 9273,
+    "name": "Stephen Joseph All Over Print Lunch Box, Owl",
+    "question": "Is the Stephen Joseph Owl Lunch Box fully lined and insulated?",
+    "reference": "Fully lined and insulated, our bags are perfect to keep food tasty and fresh."
+  },
+  {
+    "type": "text",
+    "pos": 239,
+    "name": "Horizon Group USA Painting Panel Canvas Boards, 9x12, Pack of 12",
+    "question": "How many canvas boards are included in the Horizon Group USA Painting Panel Canvas Boards, 9x12, Pack of 12?",
+    "reference": "The value pack includes 12 canvas boards."
+  },
+  {
+    "type": "text",
+    "pos": 1566,
+    "name": "Mens Vintage Hollywood Tuxedo Costume",
+    "question": "What material is the Mens Vintage Hollywood Tuxedo Costume made of?",
+    "reference": "The Mens Vintage Hollywood Tuxedo Costume is made of 100% Polyester."
+  },
+  {
+    "type": "image",
+    "pos": 6689,
+    "name": "Redcat Racing Aluminum Steering Knuckles and Front Hub Carriers",
+    "question": "What is this product and what is it used for?",
+    "image_path": "C:\\Users\\98572\\OneDrive\\Desktop\\gen_ai\\data\\images\\e28b7e27fb323442411f338cd9de3a7c.jpg",
+    "reference": "This is the Redcat Racing Aluminum Steering Knuckles and Front Hub Carriers."
+  },
+  {
+    "type": "image",
+    "pos": 19,
+    "name": "Yellies! Frizz; Voice-Activated Spider Pet; Ages 5 & Up",
+    "question": "What is this product and what is it used for?",
+    "image_path": "C:\\Users\\98572\\OneDrive\\Desktop\\gen_ai\\data\\images\\fd71391871b94ead84733bc272dd5886.jpg",
+    "reference": "This is the Yellies! Frizz; Voice-Activated Spider Pet; Ages 5 & Up."
+  },
+  {
+    "type": "image",
+    "pos": 8317,
+    "name": "FolkArt Milk Paint Brush, 38999 2-Inch",
+    "question": "What is this product and what is it used for?",
+    "image_path": "C:\\Users\\98572\\OneDrive\\Desktop\\gen_ai\\data\\images\\642da87f444d8feef937009c6623431d.jpg",
+    "reference": "This is the FolkArt Milk Paint Brush, 38999 2-Inch."
+  },
+  {
+    "type": "image",
+    "pos": 5599,
+    "name": "Bachmann Trains New York Central 40' Stock Car-Ho Scale",
+    "question": "What is this product and what is it used for?",
+    "image_path": "C:\\Users\\98572\\OneDrive\\Desktop\\gen_ai\\data\\images\\65b7524a306c5e8e5fca6ce9d4d50133.jpg",
+    "reference": "This is the Bachmann Trains New York Central 40' Stock Car-Ho Scale."
+  },
+  {
+    "type": "image",
+    "pos": 4097,
+    "name": "Ty Slush - Pool Slides lrg",
+    "question": "What is this product and what is it used for?",
+    "image_path": "C:\\Users\\98572\\OneDrive\\Desktop\\gen_ai\\data\\images\\ebed11d5aaa035b32de6c4fb7b3a8c41.jpg",
+    "reference": "This is the Ty Slush - Pool Slides lrg."
+  },
+  {
+    "type": "image",
+    "pos": 5467,
+    "name": "4.5ft Jointed Happy Birthday Banner",
+    "question": "What is this product and what is it used for?",
+    "image_path": "C:\\Users\\98572\\OneDrive\\Desktop\\gen_ai\\data\\images\\d75137d67287d3b7d3c024091cdd0aa8.jpg",
+    "reference": "This is the 4.5ft Jointed Happy Birthday Banner."
+  },
+  {
+    "type": "image",
+    "pos": 1061,
+    "name": "amscan Sun-Sational Summer Party Flower Blooms & Luau Pennant Burlap Banner (1 Piece), 9' X 7\", Multicolor",
+    "question": "What is this product and what is it used for?",
+    "image_path": "C:\\Users\\98572\\OneDrive\\Desktop\\gen_ai\\data\\images\\ee3b38e8178aa9a7fc346d13873719a3.jpg",
+    "reference": "This is the amscan Sun-Sational Summer Party Flower Blooms & Luau Pennant Burlap Banner (1 Piece), 9' X 7\", Multicolor."
+  },
+  {
+    "type": "image",
+    "pos": 3204,
+    "name": "Perler 80-63077 3D Pets Fuse Bead Kit, 2004pc, 10 Patterns, Multicolor",
+    "question": "What is this product and what is it used for?",
+    "image_path": "C:\\Users\\98572\\OneDrive\\Desktop\\gen_ai\\data\\images\\16def973069a54e5a6ecc30de08fa2d1.jpg",
+    "reference": "This is the Perler 80-63077 3D Pets Fuse Bead Kit, 2004pc, 10 Patterns, Multicolor."
+  },
+  {
+    "type": "image",
+    "pos": 9598,
+    "name": "Fantastic Beast Macusa Triangle Eye Pewter Lapel Pin",
+    "question": "What is this product and what is it used for?",
+    "image_path": "C:\\Users\\98572\\OneDrive\\Desktop\\gen_ai\\data\\images\\a31173c912cb09e0a8a36612057c99e9.jpg",
+    "reference": "This is the Fantastic Beast Macusa Triangle Eye Pewter Lapel Pin."
+  },
+  {
+    "type": "image",
+    "pos": 3717,
+    "name": "Infantino Ball Belly Stick & Store Whale",
+    "question": "What is this product and what is it used for?",
+    "image_path": "C:\\Users\\98572\\OneDrive\\Desktop\\gen_ai\\data\\images\\ce90fd749cfe303b88f426f3def014e1.jpg",
+    "reference": "This is the Infantino Ball Belly Stick & Store Whale."
+  },
+  {
+    "type": "unanswerable",
+    "pos": -1,
+    "name": "",
+    "question": "What are the features of the Samsung Galaxy S21?",
+    "reference": ""
+  },
+  {
+    "type": "unanswerable",
+    "pos": -1,
+    "name": "",
+    "question": "How long does the battery of the Apple AirPods Pro last?",
+    "reference": ""
+  },
+  {
+    "type": "unanswerable",
+    "pos": -1,
+    "name": "",
+    "question": "Can you compare the Amazon Echo Dot with the Google Nest Mini?",
+    "reference": ""
+  },
+  {
+    "type": "unanswerable",
+    "pos": -1,
+    "name": "",
+    "question": "What is the wattage of the KitchenAid Artisan stand mixer?",
+    "reference": ""
+  },
+  {
+    "type": "unanswerable",
+    "pos": -1,
+    "name": "",
+    "question": "Does the Fitbit Charge 4 have built-in GPS?",
+    "reference": ""
+  },
+  {
+    "type": "unanswerable",
+    "pos": -1,
+    "name": "",
+    "question": "What screen size does the Dell XPS 13 laptop have?",
+    "reference": ""
+  },
+  {
+    "type": "unanswerable",
+    "pos": -1,
+    "name": "",
+    "question": "Is the Dyson V11 vacuum cordless?",
+    "reference": ""
+  },
+  {
+    "type": "unanswerable",
+    "pos": -1,
+    "name": "",
+    "question": "How many cups does the Ninja coffee maker brew?",
+    "reference": ""
+  },
+  {
+    "type": "unanswerable",
+    "pos": -1,
+    "name": "",
+    "question": "What is the resolution of the Sony A7 III camera?",
+    "reference": ""
+  },
+  {
+    "type": "unanswerable",
+    "pos": -1,
+    "name": "",
+    "question": "Do you sell the Nintendo Switch OLED console?",
+    "reference": ""
+  }
+]

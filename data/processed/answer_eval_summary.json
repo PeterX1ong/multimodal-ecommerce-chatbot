@@ -1,0 +1,89 @@
+{
+  "few-shot": {
+    "image": {
+      "n": 10,
+      "latency_s": 9.9,
+      "words": 37.5,
+      "retrieval_hit": 1.0,
+      "correctness": 5.0,
+      "faithfulness": 5.0,
+      "relevance": 5.0,
+      "correctness_when_hit": 5.0
+    },
+    "text": {
+      "n": 40,
+      "latency_s": 9.43,
+      "words": 19.4,
+      "retrieval_hit": 0.975,
+      "correctness": 4.6,
+      "faithfulness": 4.82,
+      "relevance": 4.82,
+      "correctness_when_hit": 4.62
+    },
+    "unanswerable": {
+      "n": 10,
+      "latency_s": 8.81,
+      "words": 7.5,
+      "refusal_rate": 1.0,
+      "hallucination_rate": 0.0
+    }
+  },
+  "one-shot": {
+    "image": {
+      "n": 10,
+      "latency_s": 10.48,
+      "words": 42.6,
+      "retrieval_hit": 1.0,
+      "correctness": 4.8,
+      "faithfulness": 5.0,
+      "relevance": 5.0,
+      "correctness_when_hit": 4.8
+    },
+    "text": {
+      "n": 40,
+      "latency_s": 9.76,
+      "words": 19.0,
+      "retrieval_hit": 0.975,
+      "correctness": 4.58,
+      "faithfulness": 4.85,
+      "relevance": 4.82,
+      "correctness_when_hit": 4.59
+    },
+    "unanswerable": {
+      "n": 10,
+      "latency_s": 9.26,
+      "words": 5.0,
+      "refusal_rate": 1.0,
+      "hallucination_rate": 0.0
+    }
+  },
+  "zero-shot": {
+    "image": {
+      "n": 10,
+      "latency_s": 9.92,
+      "words": 41.2,
+      "retrieval_hit": 1.0,
+      "correctness": 4.9,
+      "faithfulness": 5.0,
+      "relevance": 5.0,
+      "correctness_when_hit": 4.9
+    },
+    "text": {
+      "n": 40,
+      "latency_s": 9.26,
+      "words": 17.5,
+      "retrieval_hit": 0.975,
+      "correctness": 4.65,
+      "faithfulness": 4.9,
+      "relevance": 4.88,
+      "correctness_when_hit": 4.67
+    },
+    "unanswerable": {
+      "n": 10,
+      "latency_s": 8.73,
+      "words": 5.0,
+      "refusal_rate": 1.0,
+      "hallucination_rate": 0.0
+    }
+  }
+}

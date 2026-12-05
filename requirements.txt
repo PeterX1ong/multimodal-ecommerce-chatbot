@@ -1,0 +1,12 @@
+torch>=2.2
+transformers>=4.44
+pillow>=10.0
+pandas>=2.1
+pyarrow>=15.0
+numpy>=1.26
+faiss-cpu>=1.8
+requests>=2.31
+tqdm>=4.66
+streamlit>=1.38
+python-dotenv>=1.0
+rank-bm25>=0.2.2
