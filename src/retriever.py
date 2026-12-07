@@ -21,6 +21,10 @@ Reranking (text queries, optional): the top `rerank_depth` unique products are r
 cross-encoder (src.rerank) that reads query and product text together:
     score += delta * minmax(cross-encoder logit over those candidates)
 Blending (rather than replacing) keeps the first-stage evidence; see `python -m src.evaluate --sweep-delta`.
+
+Metadata filters (min_price / max_price / category, see src.filters) are hard constraints: when any is
+set, EVERY product that passes the filter is scored (exact, ~10k vectors is cheap), not just the FAISS
+candidates, so a filtered search never comes back short because the right items fell outside the pool.
 """
 import re
 from dataclasses import dataclass
@@ -33,6 +37,7 @@ from rank_bm25 import BM25Okapi
 
 from src.config import IMAGE_INDEX_IDS_PATH, IMAGE_INDEX_PATH, PRODUCTS_PATH, TEXT_INDEX_PATH
 from src.embed import ClipEncoder
+from src.filters import top_category
 
 DEFAULT_ALPHA = 0.5   # weight of the cross-modal similarity
 DEFAULT_BETA = 0.5    # strength of the hubness penalty (text queries)
@@ -74,6 +79,8 @@ class MultimodalRetriever:
         self.rerank_docs = (self.products["name"] + ". " + self.products["full_text"]).tolist()
         self.text_index = faiss.read_index(str(TEXT_INDEX_PATH))
         n = len(self.products)
+        self.prices = self.products["price"].astype(float).to_numpy()        # NaN = unknown
+        self.top_categories = self.products["category"].map(top_category).to_numpy()
 
         # Vectors aligned to product rows, used for exact re-scoring of candidates.
         self.text_vecs = self.text_index.reconstruct_n(0, self.text_index.ntotal)
@@ -126,10 +133,28 @@ class MultimodalRetriever:
         cross = self.text_vecs[cands] @ q
         return same + self.alpha * cross
 
+    def filter_mask(self, min_price: float | None = None, max_price: float | None = None,
+                    category: str | None = None) -> np.ndarray | None:
+        """Boolean mask of products passing the filters, or None when no filter is set."""
+        if min_price is None and max_price is None and not category:
+            return None
+        mask = np.ones(len(self.products), dtype=bool)
+        if min_price is not None:
+            mask &= self.prices >= min_price      # NaN compares False -> unknown prices are excluded
+        if max_price is not None:
+            mask &= self.prices <= max_price
+        if category:
+            mask &= self.top_categories == category
+        return mask
+
     # --- public API ---
-    def search(self, text: str | None = None, image: Image.Image | None = None,
-               k: int = 5) -> list[Hit]:
+    def search(self, text: str | None = None, image: Image.Image | None = None, k: int = 5,
+               min_price: float | None = None, max_price: float | None = None,
+               category: str | None = None) -> list[Hit]:
         if not text and image is None:
+            return []
+        mask = self.filter_mask(min_price, max_price, category)
+        if mask is not None and not mask.any():
             return []
         pool = max(k * 10, 50)
         cands, tv, iv, bm25 = set(), None, None, None
@@ -143,7 +168,8 @@ class MultimodalRetriever:
             iv = self.encoder.encode_images([image.convert("RGB")])
             cands |= self._candidates(iv, pool)
 
-        cand_arr = np.fromiter(cands, dtype=np.int64)
+        # with a filter: score every product that passes it (exact), not just the ANN candidates
+        cand_arr = np.flatnonzero(mask) if mask is not None else np.fromiter(cands, dtype=np.int64)
         scores = np.zeros(len(cand_arr), dtype=np.float32)
         if tv is not None:
             scores += self._text_query_scores(tv[0], cand_arr)

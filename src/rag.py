@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 
 from PIL import Image
 
+from src.filters import Filters, catalog_categories, extract_filters
 from src.llm import chat
 from src.prompts import build_messages
 from src.retriever import Hit, MultimodalRetriever
@@ -18,6 +19,7 @@ class RagResponse:
     intent: str
     hits: list[Hit] = field(default_factory=list)
     show_images: bool = False
+    filters: Filters | None = None
 
 
 def detect_intent(question: str, has_image: bool) -> str:
@@ -53,8 +55,30 @@ def split_comparison(question: str) -> list[str]:
 
 
 class RagPipeline:
-    def __init__(self, retriever: MultimodalRetriever | None = None):
+    def __init__(self, retriever: MultimodalRetriever | None = None, use_filters: bool = True):
         self.retriever = retriever or MultimodalRetriever()
+        self.categories = catalog_categories(self.retriever.products)
+        self.use_filters = use_filters
+
+    def filtered_search(self, f: Filters, k: int, text: str | None = None,
+                        image: Image.Image | None = None) -> list[Hit]:
+        """Search with the filters; if nothing passes, drop the category, then the price (recorded in f.relaxed)."""
+        steps = [f.as_dict()]
+        if f.category:
+            steps.append({**steps[-1], "category": None})
+        if f.min_price is not None or f.max_price is not None:
+            steps.append({**steps[-1], "min_price": None, "max_price": None})
+        has_price = f.min_price is not None or f.max_price is not None
+        for kw in steps:
+            hits = self.retriever.search(text=text, image=image, k=k, **kw)
+            if hits:
+                f.relaxed = []
+                if f.category and kw["category"] is None:
+                    f.relaxed.append("category")
+                if has_price and kw["min_price"] is None and kw["max_price"] is None:
+                    f.relaxed.append("price")
+                return hits
+        return []
 
     def retrieve(self, question: str, image: Image.Image | None, intent: str, k: int) -> list[Hit]:
         if intent == "compare":
@@ -76,19 +100,38 @@ class RagPipeline:
         question = (question or "").strip() or "What is this product and how is it used?"
         intent = detect_intent(question, image is not None)
 
+        # Price / category constraints ("under $30", "baby products"). Not for comparisons of named products.
+        f = None
+        if self.use_filters and intent != "compare":
+            f = extract_filters(question, self.categories, use_llm=intent != "image_query")
+            if not f.active():
+                f = None
+
         # For image queries the generic question text adds noise to retrieval - search on the image alone.
         if intent == "image_query":
-            hits = self.retriever.search(image=image, k=k)
+            hits = self.filtered_search(f, k, image=image) if f else self.retriever.search(image=image, k=k)
+        elif f:
+            hits = self.filtered_search(f, k, text=clean_query(f.query))
         else:
             hits = self.retrieve(question, None, intent, k)
 
         prompt_question = question
+        if f:
+            prompt_question += f"\n(Shopper's constraints: {f.describe()}. "
+            if f.relaxed:
+                prompt_question += (f"No product in the catalog matched the {' and '.join(f.relaxed)} constraint, so the "
+                                    "products below are the closest matches WITHOUT it: say so clearly.)")
+            else:
+                prompt_question += "Every product below already satisfies them; mention each product's price.)"
+        context_hits = hits
         if intent == "show_image":
-            # The UI shows images of the top 3 hits; without this the text often described a different product.
-            prompt_question += ("\n(Pictures of products [1]-[3] are displayed to the user next to your reply. "
-                                "Briefly introduce those three, starting with [1]. Do not call any of them 'identified'.)")
-        messages = build_messages(prompt_question, [h.product for h in hits], mode=prompt_mode,
+            # The UI shows pictures of the top 3 hits. An instruction alone wasn't enough (with a price filter the
+            # model picked the 3 cheapest of 5), so the LLM only sees the 3 pictured products.
+            context_hits = hits[:3]
+            prompt_question += ("\n(Pictures of these products are displayed to the user next to your reply. "
+                                "Briefly introduce them in order, starting with [1]. Do not call any of them 'identified'.)")
+        messages = build_messages(prompt_question, [h.product for h in context_hits], mode=prompt_mode,
                                   history=history, image_uploaded=image is not None)
         answer = chat(messages)
         return RagResponse(answer=answer, intent=intent, hits=hits,
-                           show_images=intent in ("show_image", "image_query"))
+                           show_images=intent in ("show_image", "image_query"), filters=f)

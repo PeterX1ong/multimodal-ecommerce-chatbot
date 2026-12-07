@@ -1,0 +1,628 @@
+{
+  "extraction": {
+    "price_ok": 1.0,
+    "category_ok": 0.9722222222222222,
+    "all_ok": 0.9722222222222222,
+    "n": 36,
+    "ms_per_question": 873.7313333290836
+  },
+  "satisfaction": {
+    "filters_off": 0.45,
+    "filters_on": 1.0,
+    "n_questions": 24
+  },
+  "rows": [
+    {
+      "question": "LEGO sets under $50",
+      "expected": {
+        "min_price": null,
+        "max_price": 50,
+        "category": null
+      },
+      "got": {
+        "min_price": null,
+        "max_price": 50.0,
+        "category": null
+      },
+      "price_ok": true,
+      "category_ok": true,
+      "all_ok": true,
+      "query": "LEGO sets"
+    },
+    {
+      "question": "a jigsaw puzzle between $10 and $20",
+      "expected": {
+        "min_price": 10,
+        "max_price": 20,
+        "category": null
+      },
+      "got": {
+        "min_price": 10.0,
+        "max_price": 20.0,
+        "category": null
+      },
+      "price_ok": true,
+      "category_ok": true,
+      "all_ok": true,
+      "query": "a jigsaw puzzle"
+    },
+    {
+      "question": "board games for 20 dollars or less",
+      "expected": {
+        "min_price": null,
+        "max_price": 20,
+        "category": null
+      },
+      "got": {
+        "min_price": null,
+        "max_price": 20.0,
+        "category": null
+      },
+      "price_ok": true,
+      "category_ok": true,
+      "all_ok": true,
+      "query": "board games"
+    },
+    {
+      "question": "stuffed animals over $25",
+      "expected": {
+        "min_price": 25,
+        "max_price": null,
+        "category": null
+      },
+      "got": {
+        "min_price": 25.0,
+        "max_price": null,
+        "category": null
+      },
+      "price_ok": true,
+      "category_ok": true,
+      "all_ok": true,
+      "query": "stuffed animals"
+    },
+    {
+      "question": "gift under 30 bucks for a toddler",
+      "expected": {
+        "min_price": null,
+        "max_price": 30,
+        "category": null
+      },
+      "got": {
+        "min_price": null,
+        "max_price": 30.0,
+        "category": null
+      },
+      "price_ok": true,
+      "category_ok": true,
+      "all_ok": true,
+      "query": "gift for a toddler"
+    },
+    {
+      "question": "remote control car with a budget of 100",
+      "expected": {
+        "min_price": null,
+        "max_price": 100,
+        "category": null
+      },
+      "got": {
+        "min_price": null,
+        "max_price": 100.0,
+        "category": null
+      },
+      "price_ok": true,
+      "category_ok": true,
+      "all_ok": true,
+      "query": "remote control car"
+    },
+    {
+      "question": "dolls priced below 25",
+      "expected": {
+        "min_price": null,
+        "max_price": 25,
+        "category": null
+      },
+      "got": {
+        "min_price": null,
+        "max_price": 25.0,
+        "category": null
+      },
+      "price_ok": true,
+      "category_ok": true,
+      "all_ok": true,
+      "query": "dolls"
+    },
+    {
+      "question": "a science kit at least $40",
+      "expected": {
+        "min_price": 40,
+        "max_price": null,
+        "category": null
+      },
+      "got": {
+        "min_price": 40.0,
+        "max_price": null,
+        "category": null
+      },
+      "price_ok": true,
+      "category_ok": true,
+      "all_ok": true,
+      "query": "a science kit"
+    },
+    {
+      "question": "action figures $10-$15",
+      "expected": {
+        "min_price": 10,
+        "max_price": 15,
+        "category": null
+      },
+      "got": {
+        "min_price": 10.0,
+        "max_price": 15.0,
+        "category": null
+      },
+      "price_ok": true,
+      "category_ok": true,
+      "all_ok": true,
+      "query": "action figures"
+    },
+    {
+      "question": "what puzzles can I get for less than $12?",
+      "expected": {
+        "min_price": null,
+        "max_price": 12,
+        "category": null
+      },
+      "got": {
+        "min_price": null,
+        "max_price": 12.0,
+        "category": null
+      },
+      "price_ok": true,
+      "category_ok": true,
+      "all_ok": true,
+      "query": "what puzzles can I get for ?"
+    },
+    {
+      "question": "cheap toys under $5",
+      "expected": {
+        "min_price": null,
+        "max_price": 5,
+        "category": null
+      },
+      "got": {
+        "min_price": null,
+        "max_price": 5.0,
+        "category": null
+      },
+      "price_ok": true,
+      "category_ok": true,
+      "all_ok": true,
+      "query": "cheap toys"
+    },
+    {
+      "question": "Show me drones over $100",
+      "expected": {
+        "min_price": 100,
+        "max_price": null,
+        "category": null
+      },
+      "got": {
+        "min_price": 100.0,
+        "max_price": null,
+        "category": null
+      },
+      "price_ok": true,
+      "category_ok": true,
+      "all_ok": true,
+      "query": "Show me drones"
+    },
+    {
+      "question": "toys for kids under 5",
+      "expected": {
+        "min_price": null,
+        "max_price": null,
+        "category": null
+      },
+      "got": {
+        "min_price": null,
+        "max_price": null,
+        "category": null
+      },
+      "price_ok": true,
+      "category_ok": true,
+      "all_ok": true,
+      "query": "toys for kids under 5"
+    },
+    {
+      "question": "1000 piece puzzle",
+      "expected": {
+        "min_price": null,
+        "max_price": null,
+        "category": null
+      },
+      "got": {
+        "min_price": null,
+        "max_price": null,
+        "category": null
+      },
+      "price_ok": true,
+      "category_ok": true,
+      "all_ok": true,
+      "query": "1000 piece puzzle"
+    },
+    {
+      "question": "board game for up to 4 players under $30",
+      "expected": {
+        "min_price": null,
+        "max_price": 30,
+        "category": null
+      },
+      "got": {
+        "min_price": null,
+        "max_price": 30.0,
+        "category": null
+      },
+      "price_ok": true,
+      "category_ok": true,
+      "all_ok": true,
+      "query": "board game for up to 4 players"
+    },
+    {
+      "question": "toys under 5 years that cost less than $20",
+      "expected": {
+        "min_price": null,
+        "max_price": 20,
+        "category": null
+      },
+      "got": {
+        "min_price": null,
+        "max_price": 20.0,
+        "category": null
+      },
+      "price_ok": true,
+      "category_ok": true,
+      "all_ok": true,
+      "query": "toys under 5 years"
+    },
+    {
+      "question": "a costume for ages 3-5",
+      "expected": {
+        "min_price": null,
+        "max_price": null,
+        "category": null
+      },
+      "got": {
+        "min_price": null,
+        "max_price": null,
+        "category": null
+      },
+      "price_ok": true,
+      "category_ok": true,
+      "all_ok": true,
+      "query": "a costume for ages 3-5"
+    },
+    {
+      "question": "a 12 inch doll",
+      "expected": {
+        "min_price": null,
+        "max_price": null,
+        "category": null
+      },
+      "got": {
+        "min_price": null,
+        "max_price": null,
+        "category": null
+      },
+      "price_ok": true,
+      "category_ok": true,
+      "all_ok": true,
+      "query": "a 12 inch doll"
+    },
+    {
+      "question": "Can you recommend baby products under $15?",
+      "expected": {
+        "min_price": null,
+        "max_price": 15,
+        "category": "Baby Products"
+      },
+      "got": {
+        "min_price": null,
+        "max_price": 15.0,
+        "category": "Baby Products"
+      },
+      "price_ok": true,
+      "category_ok": true,
+      "all_ok": true,
+      "query": "Can you recommend baby products ?"
+    },
+    {
+      "question": "something from the office section",
+      "expected": {
+        "min_price": null,
+        "max_price": null,
+        "category": "Office Products"
+      },
+      "got": {
+        "min_price": null,
+        "max_price": null,
+        "category": "Office Products"
+      },
+      "price_ok": true,
+      "category_ok": true,
+      "all_ok": true,
+      "query": "something from the office section"
+    },
+    {
+      "question": "kitchen items for baking",
+      "expected": {
+        "min_price": null,
+        "max_price": null,
+        "category": "Home & Kitchen"
+      },
+      "got": {
+        "min_price": null,
+        "max_price": null,
+        "category": "Home & Kitchen"
+      },
+      "price_ok": true,
+      "category_ok": true,
+      "all_ok": true,
+      "query": "kitchen items for baking"
+    },
+    {
+      "question": "clothing for kids under $20",
+      "expected": {
+        "min_price": null,
+        "max_price": 20,
+        "category": "Clothing, Shoes & Jewelry"
+      },
+      "got": {
+        "min_price": null,
+        "max_price": 20.0,
+        "category": "Clothing, Shoes & Jewelry"
+      },
+      "price_ok": true,
+      "category_ok": true,
+      "all_ok": true,
+      "query": "clothing for kids"
+    },
+    {
+      "question": "sports and outdoors gear for camping",
+      "expected": {
+        "min_price": null,
+        "max_price": null,
+        "category": "Sports & Outdoors"
+      },
+      "got": {
+        "min_price": null,
+        "max_price": null,
+        "category": "Sports & Outdoors"
+      },
+      "price_ok": true,
+      "category_ok": true,
+      "all_ok": true,
+      "query": "sports and outdoors gear for camping"
+    },
+    {
+      "question": "arts and crafts supplies under $10",
+      "expected": {
+        "min_price": null,
+        "max_price": 10,
+        "category": "Arts, Crafts & Sewing"
+      },
+      "got": {
+        "min_price": null,
+        "max_price": 10.0,
+        "category": "Arts, Crafts & Sewing"
+      },
+      "price_ok": true,
+      "category_ok": true,
+      "all_ok": true,
+      "query": "arts and crafts supplies"
+    },
+    {
+      "question": "pet supplies for a cat",
+      "expected": {
+        "min_price": null,
+        "max_price": null,
+        "category": "Pet Supplies"
+      },
+      "got": {
+        "min_price": null,
+        "max_price": null,
+        "category": null
+      },
+      "price_ok": true,
+      "category_ok": false,
+      "all_ok": false,
+      "query": "pet supplies for a cat"
+    },
+    {
+      "question": "I need office supplies between $5 and $15",
+      "expected": {
+        "min_price": 5,
+        "max_price": 15,
+        "category": "Office Products"
+      },
+      "got": {
+        "min_price": 5.0,
+        "max_price": 15.0,
+        "category": "Office Products"
+      },
+      "price_ok": true,
+      "category_ok": true,
+      "all_ok": true,
+      "query": "I need office supplies"
+    },
+    {
+      "question": "home and kitchen products over $30",
+      "expected": {
+        "min_price": 30,
+        "max_price": null,
+        "category": "Home & Kitchen"
+      },
+      "got": {
+        "min_price": 30.0,
+        "max_price": null,
+        "category": "Home & Kitchen"
+      },
+      "price_ok": true,
+      "category_ok": true,
+      "all_ok": true,
+      "query": "home and kitchen products"
+    },
+    {
+      "question": "jewelry for a little girl",
+      "expected": {
+        "min_price": null,
+        "max_price": null,
+        "category": "Clothing, Shoes & Jewelry"
+      },
+      "got": {
+        "min_price": null,
+        "max_price": null,
+        "category": "Clothing, Shoes & Jewelry"
+      },
+      "price_ok": true,
+      "category_ok": true,
+      "all_ok": true,
+      "query": "jewelry for a little girl"
+    },
+    {
+      "question": "a play kitchen set for my daughter",
+      "expected": {
+        "min_price": null,
+        "max_price": null,
+        "category": null
+      },
+      "got": {
+        "min_price": null,
+        "max_price": null,
+        "category": null
+      },
+      "price_ok": true,
+      "category_ok": true,
+      "all_ok": true,
+      "query": "a play kitchen set for my daughter"
+    },
+    {
+      "question": "a baby doll that cries",
+      "expected": {
+        "min_price": null,
+        "max_price": null,
+        "category": null
+      },
+      "got": {
+        "min_price": null,
+        "max_price": null,
+        "category": null
+      },
+      "price_ok": true,
+      "category_ok": true,
+      "all_ok": true,
+      "query": "a baby doll that cries"
+    },
+    {
+      "question": "outdoor toys for summer",
+      "expected": {
+        "min_price": null,
+        "max_price": null,
+        "category": null
+      },
+      "got": {
+        "min_price": null,
+        "max_price": null,
+        "category": null
+      },
+      "price_ok": true,
+      "category_ok": true,
+      "all_ok": true,
+      "query": "outdoor toys for summer"
+    },
+    {
+      "question": "a toy tool set for kids",
+      "expected": {
+        "min_price": null,
+        "max_price": null,
+        "category": null
+      },
+      "got": {
+        "min_price": null,
+        "max_price": null,
+        "category": null
+      },
+      "price_ok": true,
+      "category_ok": true,
+      "all_ok": true,
+      "query": "a toy tool set for kids"
+    },
+    {
+      "question": "Does the Battat take-apart airplane require batteries?",
+      "expected": {
+        "min_price": null,
+        "max_price": null,
+        "category": null
+      },
+      "got": {
+        "min_price": null,
+        "max_price": null,
+        "category": null
+      },
+      "price_ok": true,
+      "category_ok": true,
+      "all_ok": true,
+      "query": "Does the Battat take-apart airplane require batteries?"
+    },
+    {
+      "question": "What is the price of the Ravensburger puzzle?",
+      "expected": {
+        "min_price": null,
+        "max_price": null,
+        "category": null
+      },
+      "got": {
+        "min_price": null,
+        "max_price": null,
+        "category": null
+      },
+      "price_ok": true,
+      "category_ok": true,
+      "all_ok": true,
+      "query": "What is the price of the Ravensburger puzzle?"
+    },
+    {
+      "question": "Compare the Melissa & Doug puzzle with the Ravensburger puzzle",
+      "expected": {
+        "min_price": null,
+        "max_price": null,
+        "category": null
+      },
+      "got": {
+        "min_price": null,
+        "max_price": null,
+        "category": null
+      },
+      "price_ok": true,
+      "category_ok": true,
+      "all_ok": true,
+      "query": "Compare the Melissa & Doug puzzle with the Ravensburger puzzle"
+    },
+    {
+      "question": "Show me a picture of a stuffed unicorn",
+      "expected": {
+        "min_price": null,
+        "max_price": null,
+        "category": null
+      },
+      "got": {
+        "min_price": null,
+        "max_price": null,
+        "category": null
+      },
+      "price_ok": true,
+      "category_ok": true,
+      "all_ok": true,
+      "query": "Show me a picture of a stuffed unicorn"
+    }
+  ]
+}

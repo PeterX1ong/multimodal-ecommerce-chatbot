@@ -31,6 +31,8 @@ with st.sidebar:
     top_k = st.slider("Products retrieved (top-k)", 1, 10, 5)
     prompt_mode = st.radio("Prompt mode", ["few-shot", "one-shot", "zero-shot"])
     show_sources = st.checkbox("Show retrieved sources", value=True)
+    pipeline.use_filters = st.checkbox("Detect price / category filters", value=True,
+                                       help='e.g. "LEGO sets under $20", "baby products between $10 and $15"')
     st.divider()
     st.subheader("Ask about an image")
     if "uploader_key" not in st.session_state:
@@ -48,6 +50,13 @@ st.caption("Ask about products by text, upload a photo, or ask to see a product.
 
 if "messages" not in st.session_state:
     st.session_state.messages = []  # {role, content, image?, hits?, show_images?}
+
+
+def render_filters(filters: str | None, relaxed: list[str] | None):
+    if filters:
+        st.caption(f"🔎 Filters: {filters}")
+        if relaxed:
+            st.caption(f"⚠️ Nothing matched the {' and '.join(relaxed)} filter, so it was dropped.")
 
 
 def render_hits(hits, show_images: bool):
@@ -72,6 +81,7 @@ for msg in st.session_state.messages:
     with st.chat_message(msg["role"]):
         if msg.get("image") is not None:
             st.image(msg["image"], width=200)
+        render_filters(msg.get("filters"), msg.get("relaxed"))
         st.markdown(msg["content"])
         if msg.get("hits"):
             render_hits(msg["hits"], msg.get("show_images", False))
@@ -97,13 +107,16 @@ if prompt or (uploaded and st.sidebar.button("Ask about this image")):
                                       prompt_mode=prompt_mode, history=history)
                 answer, show_images = res.answer, res.show_images
                 hits = [{"product": h.product, "score": h.score} for h in res.hits]
+                filters = res.filters.describe() if res.filters else None
+                relaxed = res.filters.relaxed if res.filters else None
             except Exception as e:
-                answer, show_images, hits = f"⚠️ Error: {e}", False, []
+                answer, show_images, hits, filters, relaxed = f"⚠️ Error: {e}", False, [], None, None
+        render_filters(filters, relaxed)
         st.markdown(answer)
         render_hits(hits, show_images)
 
-    st.session_state.messages.append({"role": "assistant", "content": answer,
-                                      "hits": hits, "show_images": show_images})
+    st.session_state.messages.append({"role": "assistant", "content": answer, "hits": hits,
+                                      "show_images": show_images, "filters": filters, "relaxed": relaxed})
     if image is not None:  # reset the uploader so the image isn't reused next turn
         st.session_state.uploader_key += 1
         st.rerun()

@@ -3,11 +3,12 @@
 GenAI Principles 课程 Project II。这是一个多模态电商客服聊天机器人，用 CLIP 做图文检索，用开源 LLM（Llama-3.1）生成回答，用 Streamlit 做界面。
 
 ```
-query (text / image) ──► strip question filler
+query (text / image) ──► strip question filler + extract filters (price: rules, category: LLM)
       │
       ▼
  CLIP encoder ──► FAISS text index  ─┐
-                  FAISS image index ─┼─► candidates ──► score fusion + hubness penalty + dedup
+                  FAISS image index ─┼─► candidates (or all products passing the filters)
+                                     │        ──► score fusion + hubness penalty + dedup
  BM25 keywords (text queries only) ──┘                                    │
                                           cross-encoder rerank of top 30 (text queries only)
                                                                           │
@@ -32,6 +33,8 @@ query (text / image) ──► strip question filler
 | `src/embed.py` | CLIP 嵌入 + FAISS 索引 | Part 2 |
 | `src/retriever.py` | 混合检索：CLIP 图文相似度 + BM25 关键词，加权融合 + hubness 校正 + 去重 + 重排序 | Part 2 |
 | `src/rerank.py` | cross-encoder 重排序模型（ms-marco-MiniLM-L-6-v2） | Part 2 |
+| `src/filters.py` | 从问题里提取价格（正则）和类别（LLM）过滤条件 | Part 2/3 |
+| `src/filter_eval.py` | 过滤条件评估：36 道人工标注题的提取准确率 + 结果是否满足条件 | Part 3 评估 |
 | `src/evaluate.py` | Recall@1/5/10、Accuracy、MRR、nDCG@10、延迟；`--sweep-gamma` / `--sweep-delta` 调权重，`--ablation` 做消融对比 | Part 2 评估 |
 | `src/answer_eval.py` | 回答质量：zero / one / few-shot 对比，LLM-as-judge 打分（裁判默认 Qwen2.5-7B，和回答模型不同） | Part 3 评估 |
 | `src/prompts.py` | zero / one / few-shot 模板 | Part 3 |
@@ -133,6 +136,30 @@ hubness、BM25 和重排序都只作用于文字查询，所以图片那一列�
 - 已知局限：ms-marco 模型偏向字面匹配，"something to keep kids busy on a long car ride" 仍然会排出 Ride-on 玩具车
 - 对比组员版本：他们用 MiniLM + BM25 + RRF + 重排序，每次查询约 550 ms；我们约 50 ms
 
+### 价格 / 类别过滤（`python -m src.filter_eval`）
+顾客经常会带条件问："LEGO sets under $20"、"baby products between $10 and $15"。
+
+**怎么提取：**
+- **价格用正则，不用 LLM**：结果确定、几乎零延迟、容易测试。支持 under / below / less than / up to / over / at least / between … and … / $10-$15 / "20 dollars or less" / "budget of 100" 等说法。数字只有带 `$`、货币单位，或者问题里提到 price / cost / budget 时才算价格，所以 "toys for kids under 5"（年龄）、"1000 piece puzzle"、"up to 4 players" 都不会被当成价格
+- **类别用 LLM**，但只在问题里出现"部门类"词（baby products、office、kitchen、clothing……）时才调用，平时不多花时间。LLM 只能从目录里的 24 个顶级类别里选，而且只有顾客明确说了部门才设置。规则做不到这一点：比如 "play kitchen set" 其实是玩具，不属于 Home & Kitchen；"baby doll" 也在 Toys & Games 里
+- "toys" 故意不算部门词：Toys & Games 占了 2/3 的目录，加这个过滤没有意义，还会让几乎每个问题都多一次 LLM 调用
+- 价格那段话会从检索文本里删掉，免得 "$20" 干扰 CLIP / BM25
+
+**怎么检索：** 有过滤条件时，**所有满足条件的商品都参与打分**（精确计算，约 50–90 ms），而不是只在 FAISS 候选里筛，所以不会因为符合条件的商品不在候选池里而漏掉。如果一个都不满足，就先放宽类别、再放宽价格，并让 LLM 明确告诉用户"没有完全符合的，这些是最接近的"。界面上会显示当前用了哪些过滤条件。
+
+**结果：**
+
+| 指标 | 结果 |
+|---|---|
+| 价格提取完全正确 | **36/36（1.000）** |
+| 类别提取完全正确 | 35/36（0.972），唯一错的是 "pet supplies for a cat" 没识别出 Pet Supplies |
+| 前 5 个结果满足条件的比例（24 道带条件的题） | 不过滤 0.450 → **过滤 1.000** |
+| 提取耗时 | 平均约 0.9 秒/题（全部来自类别的 LLM 调用；价格提取约 0 ms） |
+
+- 36 道题包括：纯价格、价格陷阱（年龄、片数、人数、尺寸）、明确的部门、听起来像部门的玩具（play kitchen、baby doll、toy tool set）、以及没有条件的普通问题。组员版本用 LLM 同时提取价格和类别，36 题对了 35 题
+- 注意：这套题是开发过滤功能时我们自己写的，正则规则也是照着类似的说法写的，所以 1.000 偏乐观。真实用户的说法会更多样
+- 已知局限：没有价格的商品（1.5%）不会出现在价格过滤结果里；Uncategorized 的商品（8%）不会出现在类别过滤结果里；数据里有错误价格（比如一辆平衡车标价 $1.00）
+
 ### 数据发现
 - 有 13 列 100% 为空（Brand Name、List Price、Product Description 等），真正有用的字段只有 Name、Category、Selling Price、About Product、Product Specification、Technical Details
 - 约 2/3 的商品是 Toys & Games，几乎没有电子产品，所以作业里的 Galaxy S21、Echo Dot 等示例问题在这个数据集里查不到。系统会诚实地回答"没有相关信息"
@@ -146,6 +173,7 @@ hubness、BM25 和重排序都只作用于文字查询，所以图片那一列�
 - Ollama 默认上下文只有 4096 token，已调到 8192
 - "show me" 类问题：界面展示的是前 3 个商品的图片，但 LLM 的文字回答描述的是第 4 个。现在会在问题后面附一句说明，告诉模型 [1]–[3] 的图片会展示给用户，让它介绍这三个
 - 图片评估一开始用的是索引里的同一张图，R@1 = 0.993 太乐观。改用第 2 张图后只有 0.43，这才是真实水平
+- 价格过滤加上之后，"Show me LEGO sets under $20" 的图片展示的是前 3 个商品，文字却挑了 5 个里最便宜的 3 个来介绍。光加指令不够，最后改成"给图片的请求只把那 3 个商品交给 LLM"，从结构上保证文字和图片一致
 - 本地评估时如果同时开着游戏，GPU 被占用，Ollama 请求会超时导致整轮评估作废。现在请求会自动重试，并且先把所有回答存成检查点，可以用 `--judge-only` 只重新打分
 
 ## 回答质量评估（`python -m src.answer_eval`）
@@ -222,6 +250,8 @@ hubness、BM25 和重排序都只作用于文字查询，所以图片那一列�
 - [ ] Part 3：人工标注 30 题来校准裁判（两个裁判都抽到过误判）
 - [x] Part 2：混合检索（CLIP + BM25 关键词），见上
 - [x] Part 2：cross-encoder 重排序（见上）
+- [x] Part 2/3：价格和类别过滤（见上）
+- [ ] Part 3：回答评估题库里加入带过滤条件的问题、对比题和推荐题
 - [ ] Part 2：检索前用 LLM 改写查询，解决"car ride"这类语义查询的问题（重排序没解决）
 - [ ] Part 2：提升第 2 张图的识图效果（CLIP ViT-L/14，或者用多张图建索引）
 - [ ] Part 3（加分）：用视觉语言模型（LLaVA / Llama-3.2-Vision）给上传的图片生成描述，再参与检索
