@@ -80,14 +80,14 @@ copy .env.example .env    # 然后编辑 .env 选择 LLM 后端
    LLM_BACKEND = "openai"
    OPENAI_BASE_URL = "https://api.groq.com/openai/v1"
    OPENAI_API_KEY = "gsk_..."
-   OPENAI_MODEL = "openai/gpt-oss-20b"
-   REASONING_EFFORT = "low"
+   OPENAI_MODEL = "qwen/qwen3.8-27b"
+   REASONING_EFFORT = ""
    CONTEXT_CHARS = "700"
    ```
 4. 点 **Deploy**。第一次构建要装 PyTorch，约 5–10 分钟
 
 在线版和本地评估版的区别（报告里要注明）：
-- **LLM 不同**：本地评估用 Llama-3.1-8B（Ollama）。Groq 在 2026 年对免费账号停用了 `llama-3.1-8b-instant`，所以在线版用同样开源（open-weight）的 `openai/gpt-oss-20b`
+- **LLM 不同**：本地评估用 Llama-3.1-8B（Ollama）。Groq 在 2026 年对免费账号停用了 `llama-3.1-8b-instant`，所以在线版用同样开源（open-weight）的 `qwen/qwen3.8-27b`。也试过 `openai/gpt-oss-20b`（更快），但它不遵守“只说描述里写了的用途”这条规则：8 次里几乎每次都把 Ty Slush 泳池拖鞋（pool slides）说成水滑梯；Qwen 8 道图片题全部没有编造
 - **上下文更短**：Groq 免费额度大约每分钟 8000 token，所以每个商品描述只放前 700 个字符（评估时是 1500）。遇到限流时程序会自动等待重试，连续提问时偶尔会慢几秒
 - **只用 CPU**：实测内存峰值约 1.8GB，在 Streamlit 免费版上限（约 2.7GB）以内。一段时间没人访问会休眠，再打开要等约 1 分钟
 

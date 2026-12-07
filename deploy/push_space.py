@@ -29,13 +29,13 @@ SKIP = shutil.ignore_patterns("__pycache__", "*.pyc")
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--space", required=True, help="<username>/<space-name>")
-    parser.add_argument("--model", default=None, help="Groq model id (default: openai/gpt-oss-20b)")
+    parser.add_argument("--model", default=None, help="Groq model id (default: qwen/qwen3.8-27b)")
     parser.add_argument("--private", action="store_true")
     args = parser.parse_args()
 
     env = dotenv_values(ROOT / ".env")
     key = os.getenv("GROQ_API_KEY") or env.get("OPENAI_API_KEY")
-    model = args.model or "openai/gpt-oss-20b"  # Groq retired llama-3.1-8b-instant for free accounts (2026)
+    model = args.model or "qwen/qwen3.8-27b"  # Groq retired llama-3.1-8b-instant for free accounts (2026)
     if not key:
         raise SystemExit("Set GROQ_API_KEY (or OPENAI_API_KEY in .env) first.")
 
