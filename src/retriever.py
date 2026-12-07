@@ -16,6 +16,11 @@ Hybrid retrieval (text queries): CLIP's text encoder squeezes everything into 77
 "gist", so questions with exact identifiers ("E-flite 13G servo", "MightySkins ... DJI Tello") or
 attribute words ("batteries", "material") often miss. A BM25 keyword index over name + description
 adds exact lexical matching:  score += gamma * BM25(query, product) / max BM25 for this query.
+
+Reranking (text queries, optional): the top `rerank_depth` unique products are re-scored by a
+cross-encoder (src.rerank) that reads query and product text together:
+    score += delta * minmax(cross-encoder logit over those candidates)
+Blending (rather than replacing) keeps the first-stage evidence; see `python -m src.evaluate --sweep-delta`.
 """
 import re
 from dataclasses import dataclass
@@ -31,6 +36,10 @@ from src.embed import ClipEncoder
 
 DEFAULT_ALPHA = 0.5   # weight of the cross-modal similarity
 DEFAULT_BETA = 0.5    # strength of the hubness penalty (text queries)
+DEFAULT_DELTA = 1.0   # weight of the cross-encoder score; 0 = reranker off. Tuned with --sweep-delta on title/noisy:
+                      # gains flatten after ~0.75-1.0; ranking by the cross-encoder alone (huge delta) lost on the
+                      # held-out natural questions (0.875 vs 0.925 R@1), so the first-stage score is kept in the blend.
+RERANK_DEPTH = 30     # how many first-stage products the cross-encoder re-scores
 DEFAULT_GAMMA = 0.5   # weight of the BM25 keyword score (text queries); 0 = CLIP only.
                       # Tuned with `python -m src.evaluate --sweep-gamma`: gains plateau after 0.5, and a
                       # lower weight keeps CLIP in charge of vague queries (higher gamma matched "car ride" literally).
@@ -56,10 +65,13 @@ class Hit:
 
 class MultimodalRetriever:
     def __init__(self, encoder: ClipEncoder | None = None, alpha: float = DEFAULT_ALPHA,
-                 beta: float = DEFAULT_BETA, gamma: float = DEFAULT_GAMMA):
+                 beta: float = DEFAULT_BETA, gamma: float = DEFAULT_GAMMA, delta: float = DEFAULT_DELTA):
         self.products = pd.read_parquet(PRODUCTS_PATH)
         self.encoder = encoder or ClipEncoder()
-        self.alpha, self.beta, self.gamma = alpha, beta, gamma
+        self.alpha, self.beta, self.gamma, self.delta = alpha, beta, gamma, delta
+        self._reranker = None
+        # what the cross-encoder reads: name first, so truncation never cuts it
+        self.rerank_docs = (self.products["name"] + ". " + self.products["full_text"]).tolist()
         self.text_index = faiss.read_index(str(TEXT_INDEX_PATH))
         n = len(self.products)
 
@@ -141,17 +153,34 @@ class MultimodalRetriever:
             scores += self._image_query_scores(iv[0], cand_arr)
 
         # The dataset has duplicate listings (same name); keep only the best-scoring one.
-        hits, seen_names = [], set()
+        ranked, seen_names = [], set()
+        depth = max(k, RERANK_DEPTH) if (text and image is None and self.delta > 0) else k
         for i in np.argsort(-scores):
             pos = int(cand_arr[i])
             name = self.products.at[pos, "name"].strip().lower()
             if name in seen_names:
                 continue
             seen_names.add(name)
-            hits.append(Hit(pos, float(scores[i]), self.products.iloc[pos].to_dict()))
-            if len(hits) == k:
+            ranked.append((pos, float(scores[i])))
+            if len(ranked) == depth:
                 break
-        return hits
+        if depth > k:
+            ranked = self._rerank(text, ranked)
+        return [Hit(pos, score, self.products.iloc[pos].to_dict()) for pos, score in ranked[:k]]
+
+    @property
+    def reranker(self):
+        if self._reranker is None:  # loaded on first use, so delta=0 costs nothing
+            from src.rerank import CrossEncoder
+            self._reranker = CrossEncoder()
+        return self._reranker
+
+    def _rerank(self, text: str, ranked: list[tuple[int, float]]) -> list[tuple[int, float]]:
+        logits = self.reranker.score(text, [self.rerank_docs[pos] for pos, _ in ranked])
+        span = logits.max() - logits.min()
+        norm = (logits - logits.min()) / span if span > 0 else np.zeros_like(logits)
+        rescored = [(pos, s + self.delta * float(n)) for (pos, s), n in zip(ranked, norm)]
+        return sorted(rescored, key=lambda x: -x[1])
 
 
 if __name__ == "__main__":

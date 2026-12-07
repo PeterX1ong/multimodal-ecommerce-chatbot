@@ -2,7 +2,9 @@
 
 Question set (built once, cached in data/processed/answer_eval_questions.json so every run uses the same one):
   - text          : the LLM writes a shopper question + reference answer from a real product's description
-  - image         : the product's own photo + "What is this product and what is it used for?"
+  - image         : the product's SECOND photo (not the indexed one, see `download_images --second`)
+                    + "What is this product and what is it used for?". Falls back to the indexed photo
+                    if there is no usable second one; the `image_source` column records which was used.
   - unanswerable  : products/attributes NOT in the catalog -> the bot should say it doesn't know
 
 Metrics (per prompt mode and question type):
@@ -13,26 +15,31 @@ Metrics (per prompt mode and question type):
   - refused / hallucinated : for unanswerable questions
   - latency, words
 
-Caveat for the report: the judge is the same Llama-3.1-8B that generates answers (self-preference bias).
-Spot-check a sample by hand, or point JUDGE_MODEL at a different/larger model.
+Judge: a DIFFERENT model family from the answerer (default qwen2.5:7b via Ollama, override with the
+JUDGE_MODEL env var), so the answerer isn't grading itself (self-preference bias). All answers are
+generated first and judged afterwards, so the two models aren't swapped in and out of GPU memory per call.
+Set JUDGE_MODEL to the answer model (llama3.1:8b) to reproduce the old self-judged numbers.
 
 Usage:
     python -m src.answer_eval --n-text 40 --n-image 10            # full run (~20 min on local GPU)
     python -m src.answer_eval --n-text 3 --n-image 2 --n-unans 2  # quick smoke test
     python -m src.answer_eval --regen                             # rebuild the question set
+    python -m src.answer_eval --judge-only                        # re-judge the saved answers (e.g. new JUDGE_MODEL)
 """
 import argparse
 import json
 import os
+import pickle
 import random
 import time
 
+import numpy as np
 import pandas as pd
 from PIL import Image
 from tqdm import tqdm
 
 from src import config
-from src.config import PROCESSED_DIR
+from src.config import ALT_IMAGE_DIR, PROCESSED_DIR
 from src.llm import chat
 from src.prompts import format_context
 from src.rag import RagPipeline
@@ -40,10 +47,13 @@ from src.rag import RagPipeline
 QUESTIONS_PATH = PROCESSED_DIR / "answer_eval_questions.json"
 RESULTS_PATH = PROCESSED_DIR / "answer_eval_results.csv"
 SUMMARY_PATH = PROCESSED_DIR / "answer_eval_summary.json"
+ANSWERS_PATH = PROCESSED_DIR / "answer_eval_answers.pkl"  # phase-1 checkpoint: answers + retrieved hits
 MODES = ["zero-shot", "one-shot", "few-shot"]
-JUDGE_MODEL = os.getenv("JUDGE_MODEL")  # optional: a different Ollama model for judging
+JUDGE_MODEL = os.getenv("JUDGE_MODEL", "qwen2.5:7b")  # Ollama model for judging; not the answer model
 
 IMAGE_QUESTION = "What is this product and what is it used for?"
+ANSWER_COLS = ("mode", "type", "question", "target", "image_source", "answer", "latency", "words",
+               "retrieval_hit", "top1")
 
 UNANSWERABLE = [
     "What are the features of the Samsung Galaxy S21?",
@@ -108,10 +118,11 @@ ASSISTANT ANSWER: {answer}
 Return JSON: {{"refused": bool, "hallucinated": bool, "reason": "one sentence"}}"""
 
 
-def ask_json(prompt: str, temperature: float = 0.0) -> dict:
+def ask_json(prompt: str, temperature: float = 0.0, use_judge: bool = True) -> dict:
+    """use_judge=False -> the answer model (used to write the question set)."""
     msgs = [{"role": "user", "content": prompt}]
     for _ in range(2):  # one retry if the model returns malformed JSON
-        if JUDGE_MODEL:
+        if use_judge and JUDGE_MODEL and config.LLM_BACKEND == "ollama":
             old, config.OLLAMA_MODEL = config.OLLAMA_MODEL, JUDGE_MODEL
             try:
                 raw = chat(msgs, temperature=temperature, json_mode=True)
@@ -135,7 +146,8 @@ def build_questions(products: pd.DataFrame, n_text: int, n_image: int, n_unans: 
     qs = []
     for pos in tqdm(picks[:n_text], desc="generating text questions"):
         for _ in range(3):  # retry if the question doesn't name the product
-            gen = ask_json(GEN_PROMPT.replace("{desc}", products.at[pos, "full_text"][:2000]), temperature=0.5)
+            gen = ask_json(GEN_PROMPT.replace("{desc}", products.at[pos, "full_text"][:2000]), temperature=0.5,
+                           use_judge=False)
             q_text = f" {gen.get('question', '').lower()} "
             ref = str(gen.get("reference", ""))
             if (len(ref.split()) >= 6 and "about product" not in ref.lower()
@@ -156,6 +168,18 @@ def build_questions(products: pd.DataFrame, n_text: int, n_image: int, n_unans: 
 
 
 # ---------------- run + judge ----------------
+def load_query_image(q: dict, products: pd.DataFrame):
+    """Image questions use the product's 2nd photo when there is a usable one (fair test), else the indexed one."""
+    if q["type"] != "image":
+        return None, ""
+    alt = ALT_IMAGE_DIR / f"{products.at[q['pos'], 'id']}.jpg"
+    if alt.exists():
+        a, b = (np.asarray(Image.open(x).convert("L").resize((16, 16)), dtype=float) for x in (alt, q["image_path"]))
+        if np.abs(a - b).mean() >= 4.0:  # not the same picture
+            return Image.open(alt), "second"
+    return Image.open(q["image_path"]), "indexed"
+
+
 def judge(q: dict, answer: str, hits, products: pd.DataFrame) -> dict:
     context = format_context([h.product for h in hits], max_chars=800, image_query=q["type"] == "image")
     if q["type"] == "unanswerable":
@@ -214,6 +238,7 @@ def main():
     parser.add_argument("--modes", default=",".join(MODES))
     parser.add_argument("--k", type=int, default=5)
     parser.add_argument("--regen", action="store_true", help="rebuild the cached question set")
+    parser.add_argument("--judge-only", action="store_true", help="skip answering; judge the saved answers")
     args = parser.parse_args()
 
     pipe = RagPipeline()
@@ -227,21 +252,35 @@ def main():
         QUESTIONS_PATH.write_text(json.dumps(questions, indent=2, ensure_ascii=False), encoding="utf-8")
         print(f"Saved {len(questions)} questions -> {QUESTIONS_PATH}")
 
-    rows = []
+    # Phase 1: answer everything with the answer model (checkpointed, so judging can be redone/resumed).
+    rows, pending = [], []
     modes = args.modes.split(",")
-    for q in tqdm(questions, desc="answering + judging"):
-        image = Image.open(q["image_path"]) if q.get("image_path") else None
+    if args.judge_only:
+        rows, pending = pickle.loads(ANSWERS_PATH.read_bytes())
+        rows = [{k: v for k, v in r.items() if k in ANSWER_COLS} for r in rows]
+        print(f"Loaded {len(rows)} saved answers from {ANSWERS_PATH}")
+    for q in ([] if args.judge_only else tqdm(questions, desc="answering")):
+        image, source = load_query_image(q, products)
         for mode in modes:
             t = time.time()
             res = pipe.answer(q["question"], image=image, k=args.k, prompt_mode=mode)
             latency = time.time() - t
             hit_names = [h.product["name"].strip().lower() for h in res.hits]
-            row = {"mode": mode, "type": q["type"], "question": q["question"], "target": q["name"],
-                   "answer": res.answer, "latency": latency, "words": len(res.answer.split()),
-                   "retrieval_hit": q["name"].strip().lower() in hit_names if q["pos"] >= 0 else None,
-                   "top1": res.hits[0].product["name"] if res.hits else ""}
-            row.update(judge(q, res.answer, res.hits, products))
-            rows.append(row)
+            rows.append({"mode": mode, "type": q["type"], "question": q["question"], "target": q["name"],
+                         "image_source": source, "answer": res.answer, "latency": latency,
+                         "words": len(res.answer.split()),
+                         "retrieval_hit": q["name"].strip().lower() in hit_names if q["pos"] >= 0 else None,
+                         "top1": res.hits[0].product["name"] if res.hits else ""})
+            pending.append((q, res.answer, res.hits))
+    if not args.judge_only:
+        ANSWERS_PATH.write_bytes(pickle.dumps((rows, pending)))
+
+    # Phase 2: judge everything with the judge model.
+    print(f"Judge model: {JUDGE_MODEL if config.LLM_BACKEND == 'ollama' else config.OPENAI_MODEL}")
+    for row, (q, answer, hits) in zip(tqdm(rows, desc="judging"), pending):
+        row.update(judge(q, answer, hits, products))
+    for row in rows:
+        row["judge_model"] = JUDGE_MODEL
 
     df = pd.DataFrame(rows)
     df.to_csv(RESULTS_PATH, index=False, encoding="utf-8-sig")  # utf-8-sig so Excel shows it correctly

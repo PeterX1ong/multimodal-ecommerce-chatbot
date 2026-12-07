@@ -10,6 +10,7 @@ load_dotenv(ROOT / ".env")
 DATA_DIR = ROOT / "data"
 RAW_DIR = DATA_DIR / "raw"
 IMAGE_DIR = DATA_DIR / "images"
+ALT_IMAGE_DIR = DATA_DIR / "images_alt"  # 2nd image per product, evaluation only
 PROCESSED_DIR = DATA_DIR / "processed"
 INDEX_DIR = DATA_DIR / "index"
 

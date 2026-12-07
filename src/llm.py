@@ -1,7 +1,22 @@
 """Part 3b: thin LLM client. Supports local Ollama or any OpenAI-compatible endpoint (Groq, Together, vLLM)."""
+import time
+
 import requests
 
 from src import config
+
+
+def _post(url: str, retries: int = 2, **kwargs) -> requests.Response:
+    """POST with retries on timeouts/connection errors (a busy GPU can stall a local model for minutes)."""
+    for attempt in range(retries + 1):
+        try:
+            resp = requests.post(url, **kwargs)
+            resp.raise_for_status()
+            return resp
+        except (requests.Timeout, requests.ConnectionError):
+            if attempt == retries:
+                raise
+            time.sleep(5 * (attempt + 1))
 
 
 def chat(messages: list[dict], temperature: float = 0.2, max_tokens: int = 512, json_mode: bool = False) -> str:
@@ -12,8 +27,7 @@ def chat(messages: list[dict], temperature: float = 0.2, max_tokens: int = 512, 
                 "options": {"temperature": temperature, "num_predict": max_tokens, "num_ctx": 8192}}
         if json_mode:
             body["format"] = "json"
-        resp = requests.post(f"{config.OLLAMA_HOST}/api/chat", json=body, timeout=180)
-        resp.raise_for_status()
+        resp = _post(f"{config.OLLAMA_HOST}/api/chat", json=body, timeout=300)
         return resp.json()["message"]["content"].strip()
 
     if config.LLM_BACKEND == "openai":
@@ -23,10 +37,9 @@ def chat(messages: list[dict], temperature: float = 0.2, max_tokens: int = 512, 
                 "temperature": temperature, "max_tokens": max_tokens}
         if json_mode:
             body["response_format"] = {"type": "json_object"}
-        resp = requests.post(f"{config.OPENAI_BASE_URL}/chat/completions",
-                             headers={"Authorization": f"Bearer {config.OPENAI_API_KEY}"},
-                             json=body, timeout=120)
-        resp.raise_for_status()
+        resp = _post(f"{config.OPENAI_BASE_URL}/chat/completions",
+                     headers={"Authorization": f"Bearer {config.OPENAI_API_KEY}"},
+                     json=body, timeout=120)
         return resp.json()["choices"][0]["message"]["content"].strip()
 
     raise ValueError(f"Unknown LLM_BACKEND: {config.LLM_BACKEND}")

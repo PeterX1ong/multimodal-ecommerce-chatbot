@@ -12,6 +12,7 @@ Class Project-II Final Project Vision.pdf
 # data artifacts (large) - rebuild with the steps in README
 data/raw/*
 data/images/*
+data/images_alt/
 data/index/*
 data/processed/*
 !data/**/.gitkeep
