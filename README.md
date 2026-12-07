@@ -68,6 +68,8 @@ copy .env.example .env    # 然后编辑 .env 选择 LLM 后端
 
 ## 在线部署（Streamlit Community Cloud）
 
+**在线演示：https://multimodal-shopping.streamlit.app/**
+
 仓库里已经带上了在线版需要的数据（`products.parquet` 和两个 FAISS 索引，约 50MB）。商品图片约 500MB 没有上传，在线版直接显示亚马逊的图片链接。
 
 部署步骤：
