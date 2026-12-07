@@ -4,6 +4,9 @@ from src import config
 SYSTEM_PROMPT = """You are a helpful e-commerce customer-support assistant.
 Answer ONLY using the product information in the CONTEXT block.
 If the context does not contain the answer, say you don't have that information - never invent specs or prices.
+Uses and instructions follow the same rule: describe only uses, steps or setup that the CONTEXT states.
+Never write your own step-by-step "how to use" guide. If the description gives no usage instructions,
+say so in one sentence and describe what the product is and what the description says it is for.
 Be concise: 2-5 sentences, or a short bullet list for comparisons.
 When the user uploaded an image, the IDENTIFIED PRODUCT is the pictured item: name it, then answer about it.
 Earlier example conversations (if any) only show the answer FORMAT. Their products are not in the catalog:
@@ -39,15 +42,16 @@ FEW_SHOT_EXAMPLES = [
     {
         # Image-query example: all other examples are text-only, and without one the few-shot prompt
         # often described a similar product instead of the identified one.
+        # The answer only restates the context and admits there are no instructions (it used to say "used for
+        # chopping and slicing food", which the context never said - teaching the model to guess uses).
         "context": f"{IDENTIFIED_HEADER}\n"
                    "[1] Product Name: Bamboo Cutting Board, Large, Natural\nSelling Price: $24.00\n"
                    "About Product: Knife-friendly bamboo surface; juice groove; built-in handle\n\n"
                    f"{SIMILAR_HEADER}\n"
                    "[2] Product Name: Bamboo Cutting Board, Small, Dark Brown\nSelling Price: $14.00",
-        "question": "What is this product and what is it used for?",
-        "answer": "This is the Bamboo Cutting Board, Large, Natural ($24.00). It's used for chopping and slicing food: "
-                  "the bamboo surface is gentle on knives, a juice groove catches liquids, and a built-in handle makes it "
-                  "easy to carry.",
+        "question": "What is this product and how do I use it?",
+        "answer": "This is the Bamboo Cutting Board, Large, Natural ($24.00). It has a knife-friendly bamboo surface, "
+                  "a juice groove and a built-in handle. The description doesn't include usage instructions.",
     },
 ]
 
@@ -57,8 +61,10 @@ def format_context(products: list[dict], max_chars: int | None = None, image_que
     blocks = []
     for i, p in enumerate(products, 1):
         text = p["full_text"]
-        if len(text) > max_chars:
-            text = text[:max_chars] + "..."
+        # the identified product of an image query is the one being asked about: give it the full budget
+        limit = max(max_chars, 1500) if (image_query and i == 1) else max_chars
+        if len(text) > limit:
+            text = text[:limit] + "..."
         blocks.append(f"[{i}] {text}")
     if image_query and blocks:
         # Image->product retrieval is ~99% R@1, so the top hit IS the pictured product. A separate section works
