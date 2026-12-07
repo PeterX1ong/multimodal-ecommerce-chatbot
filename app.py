@@ -2,12 +2,22 @@
 
 Run:  streamlit run app.py
 """
+import os
 from pathlib import Path
 
 import streamlit as st
 from PIL import Image
 
-from src.config import PRODUCTS_PATH, TEXT_INDEX_PATH
+# On Streamlit Cloud the LLM settings (LLM_BACKEND, OPENAI_API_KEY, ...) come from the app's Secrets.
+# Copy them into the environment before src.config reads it. Locally there is no secrets file and .env is used.
+try:
+    for _key, _value in st.secrets.items():
+        if isinstance(_value, (str, int, float)):
+            os.environ.setdefault(_key, str(_value))
+except Exception:  # no secrets.toml
+    pass
+
+from src.config import PRODUCTS_PATH, TEXT_INDEX_PATH  # noqa: E402
 
 st.set_page_config(page_title="Multimodal Shopping Assistant", page_icon="🛍️", layout="wide")
 
@@ -67,6 +77,8 @@ def render_hits(hits, show_images: bool):
             with col:
                 if p.get("image_path") and Path(p["image_path"]).exists():
                     st.image(p["image_path"], use_container_width=True)
+                elif p.get("image_url"):  # deployed copy ships without the 500MB of images: load from Amazon
+                    st.image(p["image_url"], use_container_width=True)
                 st.caption(p["name"][:80])
     if show_sources and hits:
         with st.expander(f"Sources ({len(hits)})"):

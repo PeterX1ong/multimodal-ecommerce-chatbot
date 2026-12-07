@@ -1,4 +1,5 @@
 """Part 3a: prompt templates. Compare zero-shot vs few-shot in the report."""
+from src import config
 
 SYSTEM_PROMPT = """You are a helpful e-commerce customer-support assistant.
 Answer ONLY using the product information in the CONTEXT block.
@@ -51,7 +52,8 @@ FEW_SHOT_EXAMPLES = [
 ]
 
 
-def format_context(products: list[dict], max_chars: int = 1500, image_query: bool = False) -> str:
+def format_context(products: list[dict], max_chars: int | None = None, image_query: bool = False) -> str:
+    max_chars = max_chars or config.CONTEXT_CHARS
     blocks = []
     for i, p in enumerate(products, 1):
         text = p["full_text"]

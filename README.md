@@ -40,7 +40,8 @@ query (text / image) ──► strip question filler + extract filters (price: r
 | `src/prompts.py` | zero / one / few-shot 模板 | Part 3 |
 | `src/llm.py` | LLM 客户端（Ollama 或 OpenAI 兼容 API） | Part 3 |
 | `src/rag.py` | 意图识别 → 检索 → 生成 | Part 3 |
-| `app.py` | Streamlit 界面 | Part 4 |
+| `app.py` | Streamlit 界面（本地和 Streamlit Cloud 通用） | Part 4 |
+| `deploy/` | Hugging Face Spaces 部署文件（备用） | — |
 | `notebooks/` | EDA、实验 | — |
 | `report/` | 报告、文档 | 交付物 |
 
@@ -64,6 +65,31 @@ copy .env.example .env    # 然后编辑 .env 选择 LLM 后端
    - 本地：安装 [Ollama](https://ollama.com)，然后运行 `ollama pull llama3.1:8b`；评估用的裁判模型再运行 `ollama pull qwen2.5:7b`
    - 或者在 `.env` 里设 `LLM_BACKEND=openai`，再填 Groq 或 Together 的 key
 7. `streamlit run app.py`
+
+## 在线部署（Streamlit Community Cloud）
+
+仓库里已经带上了在线版需要的数据（`products.parquet` 和两个 FAISS 索引，约 50MB）。商品图片约 500MB 没有上传，在线版直接显示亚马逊的图片链接。
+
+部署步骤：
+1. 用 GitHub 账号登录 [share.streamlit.io](https://share.streamlit.io)，点 **Create app** → **Deploy a public app from GitHub**
+2. Repository 选这个仓库，Branch 选 `main`，Main file path 填 `app.py`
+3. **Advanced settings**：Python 选 3.12，在 Secrets 里粘贴下面的内容（换成自己的 Groq key）：
+   ```toml
+   LLM_BACKEND = "openai"
+   OPENAI_BASE_URL = "https://api.groq.com/openai/v1"
+   OPENAI_API_KEY = "gsk_..."
+   OPENAI_MODEL = "openai/gpt-oss-20b"
+   REASONING_EFFORT = "low"
+   CONTEXT_CHARS = "700"
+   ```
+4. 点 **Deploy**。第一次构建要装 PyTorch，约 5–10 分钟
+
+在线版和本地评估版的区别（报告里要注明）：
+- **LLM 不同**：本地评估用 Llama-3.1-8B（Ollama）。Groq 在 2026 年对免费账号停用了 `llama-3.1-8b-instant`，所以在线版用同样开源（open-weight）的 `openai/gpt-oss-20b`
+- **上下文更短**：Groq 免费额度大约每分钟 8000 token，所以每个商品描述只放前 700 个字符（评估时是 1500）。遇到限流时程序会自动等待重试，连续提问时偶尔会慢几秒
+- **只用 CPU**：实测内存峰值约 1.8GB，在 Streamlit 免费版上限（约 2.7GB）以内。一段时间没人访问会休眠，再打开要等约 1 分钟
+
+`deploy/` 目录里还有一套 Hugging Face Spaces（Docker）的部署文件，不过 Hugging Face 现在要 PRO 订阅才能跑 Docker Space，所以没用。
 
 ## 当前结果（1000 个商品抽样，`python -m src.evaluate --n 1000`）
 

@@ -1,3 +1,6 @@
+# CPU-only PyTorch wheels (Streamlit Cloud has no GPU; the default Linux wheel bundles ~2GB of CUDA).
+# For local GPU use, install torch from https://pytorch.org first (e.g. the cu128 wheel); it already satisfies this.
+--extra-index-url https://download.pytorch.org/whl/cpu
 torch>=2.2
 transformers>=4.44
 pillow>=10.0

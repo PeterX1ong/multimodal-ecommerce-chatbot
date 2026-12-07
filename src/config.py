@@ -27,6 +27,10 @@ OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.1:8b")
 OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "https://api.groq.com/openai/v1")
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 OPENAI_MODEL = os.getenv("OPENAI_MODEL", "llama-3.1-8b-instant")
+REASONING_EFFORT = os.getenv("REASONING_EFFORT", "")  # e.g. "low" for reasoning models such as gpt-oss
+# Characters of each product description put in the prompt. Lower it for rate-limited APIs
+# (Groq's free tier: ~8k tokens/minute); the evaluation used the default.
+CONTEXT_CHARS = int(os.getenv("CONTEXT_CHARS", "1500"))
 
 # Which raw columns feed the product description. Tune this in Part 1 and report the choice.
 DESCRIPTION_FIELDS = [

@@ -1,4 +1,5 @@
 .env
+.streamlit/secrets.toml
 __pycache__/
 *.pyc
 .venv/
@@ -19,3 +20,8 @@ data/processed/*
 # keep the small evaluation results so the README numbers are reproducible
 !data/processed/*.json
 !data/processed/*.csv
+# what the deployed app needs (~50MB; images are loaded from their Amazon URLs instead)
+!data/processed/products.parquet
+!data/index/text.faiss
+!data/index/image.faiss
+!data/index/image_ids.npy
