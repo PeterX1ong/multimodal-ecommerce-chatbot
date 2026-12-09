@@ -1,6 +1,6 @@
 # Multimodal Conversational AI for E-commerce
 
-GenAI Principles 课程 Project II。这是一个多模态电商客服聊天机器人，用 CLIP 做图文检索，用开源 LLM（Llama-3.1）生成回答，用 Streamlit 做界面。
+Project II for the GenAI Principles course. A multimodal customer-support chatbot for an online store: CLIP for text and image retrieval, an open-weight LLM (Llama-3.1) for answers, and Streamlit for the UI.
 
 ```
 query (text / image) ──► strip question filler + extract filters (price: rules, category: LLM)
@@ -23,59 +23,59 @@ query (text / image) ──► strip question filler + extract filters (price: r
                                                  Streamlit chat UI
 ```
 
-## 目录
+## Repository layout
 
-| 路径 | 作用 | 对应作业部分 |
+| Path | Purpose | Assignment part |
 |---|---|---|
-| `src/config.py` | 路径、模型名、描述字段 | — |
-| `src/preprocess.py` | 清洗 CSV，拼商品描述 | Part 1 |
-| `src/download_images.py` | 下载商品图片 | Part 1 |
-| `src/embed.py` | CLIP 嵌入 + FAISS 索引 | Part 2 |
-| `src/retriever.py` | 混合检索：CLIP 图文相似度 + BM25 关键词，加权融合 + hubness 校正 + 去重 + 重排序 | Part 2 |
-| `src/rerank.py` | cross-encoder 重排序模型（ms-marco-MiniLM-L-6-v2） | Part 2 |
-| `src/filters.py` | 从问题里提取价格（正则）和类别（LLM）过滤条件 | Part 2/3 |
-| `src/filter_eval.py` | 过滤条件评估：36 道人工标注题的提取准确率 + 结果是否满足条件 | Part 3 评估 |
-| `src/evaluate.py` | Recall@1/5/10、Accuracy、MRR、nDCG@10、延迟；`--sweep-gamma` / `--sweep-delta` 调权重，`--ablation` 做消融对比 | Part 2 评估 |
-| `src/answer_eval.py` | 回答质量：zero / one / few-shot 对比，LLM-as-judge 打分（裁判默认 Qwen2.5-7B，和回答模型不同） | Part 3 评估 |
-| `src/prompts.py` | zero / one / few-shot 模板 | Part 3 |
-| `src/llm.py` | LLM 客户端（Ollama 或 OpenAI 兼容 API） | Part 3 |
-| `src/rag.py` | 意图识别 → 检索 → 生成 | Part 3 |
-| `app.py` | Streamlit 界面（本地和 Streamlit Cloud 通用） | Part 4 |
-| `deploy/` | Hugging Face Spaces 部署文件（备用） | — |
-| `notebooks/` | EDA、实验 | — |
-| `report/` | 报告、文档 | 交付物 |
+| `src/config.py` | Paths, model names, description fields | — |
+| `src/preprocess.py` | Cleans the CSV and builds product descriptions | Part 1 |
+| `src/download_images.py` | Downloads product images | Part 1 |
+| `src/embed.py` | CLIP embeddings + FAISS indexes | Part 2 |
+| `src/retriever.py` | Hybrid retrieval: CLIP text/image similarity + BM25 keywords, weighted fusion + hubness correction + dedup + reranking | Part 2 |
+| `src/rerank.py` | Cross-encoder reranker (ms-marco-MiniLM-L-6-v2) | Part 2 |
+| `src/filters.py` | Extracts price (regex) and category (LLM) filters from the question | Part 2/3 |
+| `src/filter_eval.py` | Filter evaluation: extraction accuracy on 36 hand-labeled questions + whether results meet the constraints | Part 3 eval |
+| `src/evaluate.py` | Recall@1/5/10, Accuracy, MRR, nDCG@10, latency; `--sweep-gamma` / `--sweep-delta` tune weights, `--ablation` runs the ablation | Part 2 eval |
+| `src/answer_eval.py` | Answer quality: zero / one / few-shot comparison scored by an LLM judge (default judge Qwen2.5-7B, a different model from the answer model) | Part 3 eval |
+| `src/prompts.py` | Zero / one / few-shot templates | Part 3 |
+| `src/llm.py` | LLM client (Ollama or an OpenAI-compatible API) | Part 3 |
+| `src/rag.py` | Intent detection → retrieval → generation | Part 3 |
+| `app.py` | Streamlit UI (works locally and on Streamlit Cloud) | Part 4 |
+| `deploy/` | Hugging Face Spaces deployment files (backup) | — |
+| `notebooks/` | EDA, experiments | — |
+| `report/` | Report and documents | Deliverables |
 
-## 运行步骤
+## How to run
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-copy .env.example .env    # 然后编辑 .env 选择 LLM 后端
+copy .env.example .env    # then edit .env to pick an LLM backend
 ```
 
-1. 从 Kaggle 下载 **Amazon Product Dataset 2020**，把 CSV 放进 `data/raw/`
-2. `python -m src.preprocess --eda`：清洗数据，输出 `data/processed/products.parquet`
-3. `python -m src.download_images`：下载图片（约 1 万张，可以先加 `--limit 500` 试跑）
-   - 评估用：`python -m src.download_images --second` 下载每个商品的第 2 张图（不进索引，只当考题）
-4. `python -m src.embed`：生成 CLIP 嵌入，建 FAISS 索引
-5. `python -m src.evaluate --n 500`：检索评估
-   - 回答质量评估在第 6 步之后跑（需要 LLM）：`python -m src.answer_eval`，约 20–30 分钟
-6. 启动 LLM：
-   - 本地：安装 [Ollama](https://ollama.com)，然后运行 `ollama pull llama3.1:8b`；评估用的裁判模型再运行 `ollama pull qwen2.5:7b`
-   - 或者在 `.env` 里设 `LLM_BACKEND=openai`，再填 Groq 或 Together 的 key
+1. Download the **Amazon Product Dataset 2020** from Kaggle and put the CSV in `data/raw/`
+2. `python -m src.preprocess --eda`: cleans the data and writes `data/processed/products.parquet`
+3. `python -m src.download_images`: downloads images (about 10k; try `--limit 500` first)
+   - For evaluation: `python -m src.download_images --second` downloads each product's second image (never indexed, used only as test queries)
+4. `python -m src.embed`: builds CLIP embeddings and FAISS indexes
+5. `python -m src.evaluate --n 500`: retrieval evaluation
+   - Answer-quality evaluation runs after step 6 (needs an LLM): `python -m src.answer_eval`, about 20–30 minutes
+6. Start the LLM:
+   - Local: install [Ollama](https://ollama.com), then run `ollama pull llama3.1:8b`; for the evaluation judge also run `ollama pull qwen2.5:7b`
+   - Or set `LLM_BACKEND=openai` in `.env` and add a Groq or Together key
 7. `streamlit run app.py`
 
-## 在线部署（Streamlit Community Cloud）
+## Online deployment (Streamlit Community Cloud)
 
-**在线演示：https://multimodal-shopping.streamlit.app/**
+**Live demo: https://multimodal-shopping.streamlit.app/**
 
-仓库里已经带上了在线版需要的数据（`products.parquet` 和两个 FAISS 索引，约 50MB）。商品图片约 500MB 没有上传，在线版直接显示亚马逊的图片链接。
+The repo already includes the data the online version needs (`products.parquet` and the two FAISS indexes, about 50 MB). The product images (about 500 MB) are not uploaded; the online version shows the Amazon image URLs instead.
 
-部署步骤：
-1. 用 GitHub 账号登录 [share.streamlit.io](https://share.streamlit.io)，点 **Create app** → **Deploy a public app from GitHub**
-2. Repository 选这个仓库，Branch 选 `main`，Main file path 填 `app.py`
-3. **Advanced settings**：Python 选 3.12，在 Secrets 里粘贴下面的内容（换成自己的 Groq key）：
+Deployment steps:
+1. Sign in to [share.streamlit.io](https://share.streamlit.io) with GitHub, click **Create app** → **Deploy a public app from GitHub**
+2. Pick this repository, branch `main`, main file path `app.py`
+3. **Advanced settings**: choose Python 3.12 and paste the following into Secrets (with your own Groq key):
    ```toml
    LLM_BACKEND = "openai"
    OPENAI_BASE_URL = "https://api.groq.com/openai/v1"
@@ -84,139 +84,139 @@ copy .env.example .env    # 然后编辑 .env 选择 LLM 后端
    REASONING_EFFORT = ""
    CONTEXT_CHARS = "700"
    ```
-4. 点 **Deploy**。第一次构建要装 PyTorch，约 5–10 分钟
+4. Click **Deploy**. The first build installs PyTorch and takes about 5–10 minutes
 
-在线版和本地评估版的区别（报告里要注明）：
-- **LLM 不同**：本地评估用 Llama-3.1-8B（Ollama）。Groq 在 2026 年对免费账号停用了 `llama-3.1-8b-instant`，所以在线版用同样开源（open-weight）的 `qwen/qwen3.8-27b`。也试过 `openai/gpt-oss-20b`（更快），但它不遵守“只说描述里写了的用途”这条规则：8 次里几乎每次都把 Ty Slush 泳池拖鞋（pool slides）说成水滑梯；Qwen 8 道图片题全部没有编造
-- **上下文更短**：Groq 免费额度大约每分钟 8000 token，所以每个商品描述只放前 700 个字符（评估时是 1500）。遇到限流时程序会自动等待重试，连续提问时偶尔会慢几秒
-- **只用 CPU**：实测内存峰值约 1.8GB，在 Streamlit 免费版上限（约 2.7GB）以内。一段时间没人访问会休眠，再打开要等约 1 分钟
+Differences between the online version and the local evaluation setup (mention these in the report):
+- **Different LLM**: local evaluation uses Llama-3.1-8B (Ollama). Groq retired `llama-3.1-8b-instant` for free accounts in 2026, so the online version uses `qwen/qwen3.8-27b`, which is also open-weight. We also tried `openai/gpt-oss-20b` (faster), but it ignored the "only describe uses stated in the description" rule: in almost all of 8 tries it called the Ty Slush pool slides a water slide. Qwen invented nothing on all 8 image questions
+- **Shorter context**: Groq's free tier allows about 8,000 tokens per minute, so only the first 700 characters of each product description go into the prompt (1,500 in evaluation). On rate limits the app waits and retries automatically, so back-to-back questions are sometimes a few seconds slower
+- **CPU only**: measured peak memory is about 1.8 GB, under the Streamlit free-tier limit (about 2.7 GB). The app sleeps after a period without visitors and takes about a minute to wake up
 
-`deploy/` 目录里还有一套 Hugging Face Spaces（Docker）的部署文件，不过 Hugging Face 现在要 PRO 订阅才能跑 Docker Space，所以没用。
+The `deploy/` folder also has a Hugging Face Spaces (Docker) setup, but Hugging Face now requires a PRO subscription to run Docker Spaces, so it is unused.
 
-## 当前结果（1000 个商品抽样，`python -m src.evaluate --n 1000`）
+## Current results (1,000-product sample, `python -m src.evaluate --n 1000`)
 
-最终打分公式（文字查询）：
-1. 第一阶段：`CLIP 文本相似度 − 0.5·hubness + 0.5·CLIP 跨模态相似度 + 0.5·BM25 归一化分`
-2. 第二阶段：前 30 个商品再加 `1.0·cross-encoder 归一化分`，重新排序
+Final scoring formula (text queries):
+1. Stage 1: `CLIP text similarity − 0.5·hubness + 0.5·CLIP cross-modal similarity + 0.5·normalized BM25`
+2. Stage 2: the top 30 products get `+ 1.0·normalized cross-encoder score` and are re-sorted
 
-| 查询类型 | R@1 | R@5 | R@10 | MRR | nDCG@10 | ms/查询 | n |
+| Query type | R@1 | R@5 | R@10 | MRR | nDCG@10 | ms/query | n |
 |---|---|---|---|---|---|---|---|
-| 标题前 6 个词 | 0.935 | 0.984 | 0.991 | 0.955 | 0.964 | 47 | 1000 |
-| 去掉品牌和数字的标题 | 0.948 | 0.987 | 0.994 | 0.965 | 0.972 | 53 | 1000 |
-| 自然语言问题（held-out） | 0.925 | 0.975 | 0.975 | 0.946 | 0.953 | 49 | 40 |
-| **商品的第 2 张图（真实识图）** | **0.426** | **0.542** | **0.598** | 0.476 | 0.505 | 10 | 697 |
-| 商品自己的图片（只做基本检查） | 0.993 | 1.000 | 1.000 | 0.996 | 0.997 | 13 | 995 |
+| First 6 words of the title | 0.935 | 0.984 | 0.991 | 0.955 | 0.964 | 47 | 1000 |
+| Title without brand and numbers | 0.948 | 0.987 | 0.994 | 0.965 | 0.972 | 53 | 1000 |
+| Natural questions (held out) | 0.925 | 0.975 | 0.975 | 0.946 | 0.953 | 49 | 40 |
+| **Product's second image (real image search)** | **0.426** | **0.542** | **0.598** | 0.476 | 0.505 | 10 | 697 |
+| Product's own image (sanity check only) | 0.993 | 1.000 | 1.000 | 0.996 | 0.997 | 13 | 995 |
 
-- "自然语言问题"就是回答质量评估里那 40 道 text 题（例如 "Does the Battat take-apart airplane require batteries?"），检索前会先经过和聊天机器人相同的 `clean_query` 处理。它**不参与调参**，只用来验证最终效果。
-- **图片要看第 2 张图那一行。** 数据集的 `Image` 列里每个商品有多张图（用 `|` 隔开）。第 1 张进了索引，再拿它去搜等于"拿答案对答案"，0.993 说明不了识图能力。第 2 张图（不同角度、包装、场景）从没进过索引，拿它去搜才接近用户自己拍照上传。和第 1 张几乎一样的 171 对已排除。
-- 第 2 张图 R@1 只有 0.43，主要原因：很多第 2 张图是尺寸图、包装盒、使用场景或细节特写，和主图差别很大；而且数据集里同系列商品很多（比如几百款 MightySkins 贴纸），外观很像。组员版本用同样方法测得 0.40 / 0.56（R@1 / R@10），水平相当。
+- The "natural questions" are the 40 text questions from the answer-quality evaluation (e.g. "Does the Battat take-apart airplane require batteries?"). Before retrieval they go through the same `clean_query` step as the chatbot. They are **not used for tuning**, only to confirm the final result.
+- **For images, look at the second-image row.** The dataset's `Image` column lists several images per product (separated by `|`). The first one is indexed, so searching with it is like checking an answer against itself: 0.993 says nothing about image recognition. The second image (another angle, the packaging, a scene) was never indexed, so searching with it is close to a user uploading their own photo. 171 pairs that were almost identical to the first image are excluded.
+- Second-image R@1 is only 0.43, mainly because many second images are size charts, boxes, usage scenes or close-ups that look very different from the main image, and the dataset has many near-identical products in one series (e.g. hundreds of MightySkins skins). A teammate's version measured 0.40 / 0.56 (R@1 / R@10) with the same method, so the results are comparable.
 
-### 消融对比（`python -m src.evaluate --n 1000 --ablation`）
-每一行在上一行基础上加一个组件：
+### Ablation (`python -m src.evaluate --n 1000 --ablation`)
+Each row adds one component to the row above:
 
-| 方法 | 标题 R@1 | 去品牌标题 R@1 | 第 2 张图 R@1 | 自然问题 R@1 | 自然问题 R@10 |
+| Method | Title R@1 | No-brand title R@1 | Second image R@1 | Natural R@1 | Natural R@10 |
 |---|---|---|---|---|---|
-| CLIP 图文加权融合 | 0.709 | 0.639 | 0.426 | 0.700 | 0.775 |
-| + hubness 校正 | 0.741 | 0.664 | 0.426 | 0.725 | 0.800 |
-| + BM25（混合检索） | 0.910 | 0.925 | 0.426 | 0.900 | 0.975 |
-| **+ cross-encoder 重排序** | **0.935** | **0.948** | 0.426 | **0.925** | 0.975 |
+| CLIP text/image weighted fusion | 0.709 | 0.639 | 0.426 | 0.700 | 0.775 |
+| + hubness correction | 0.741 | 0.664 | 0.426 | 0.725 | 0.800 |
+| + BM25 (hybrid retrieval) | 0.910 | 0.925 | 0.426 | 0.900 | 0.975 |
+| **+ cross-encoder reranking** | **0.935** | **0.948** | 0.426 | **0.925** | 0.975 |
 
-hubness、BM25 和重排序都只作用于文字查询，所以图片那一列不变。贡献最大的是 BM25。
+Hubness, BM25 and reranking only apply to text queries, so the image column doesn't change. BM25 contributes the most.
 
-### 调参过程（可以写进报告）
-| 版本 | 标题 R@1 | 去品牌标题 R@1 | 图片 R@1 | 说明 |
+### Tuning history (useful for the report)
+| Version | Title R@1 | No-brand title R@1 | Image R@1 | Notes |
 |---|---|---|---|---|
-| RRF 排名融合 | 0.492 | 0.476 | 0.743 | 只看排名：单一列表里的第一名缺席另一个列表时，会被"两边都中等"的商品挤掉 |
-| 相似度加权融合 α=0.5 | 0.707 | 0.614 | 0.996 | 公式为 同模态相似度 + α·跨模态相似度；α 在 {0, 0.25, 0.5, 1, 2} 里搜索得到 |
-| + 去重、去掉垃圾名称 | 0.709 | 0.639 | 0.993 | 重复的商品只保留一条 |
-| + hubness 校正 β=0.5 | 0.741 | 0.664 | 0.993 | CSLS 思路：减去每个商品和它 10 个最近邻的平均相似度 |
-| + BM25 混合检索 γ=0.5 | 0.910 | 0.925 | 0.993 | 自然语言问题 R@1 从 0.725 升到 0.900（held-out）；图片查询不受影响 |
-| + cross-encoder 重排序 δ=1.0 | **0.935** | **0.948** | **0.993** | 自然问题 R@1 0.900 → 0.925（40 题里多对 1 题）；每次查询多约 35 ms |
+| RRF rank fusion | 0.492 | 0.476 | 0.743 | Ranks only: a product that is first in one list but missing from the other loses to products that are "medium in both" |
+| Similarity-weighted fusion α=0.5 | 0.707 | 0.614 | 0.996 | Score = same-modality similarity + α·cross-modal similarity; α searched over {0, 0.25, 0.5, 1, 2} |
+| + dedup, drop junk names | 0.709 | 0.639 | 0.993 | Only one copy of duplicate products is kept |
+| + hubness correction β=0.5 | 0.741 | 0.664 | 0.993 | CSLS idea: subtract each product's mean similarity to its 10 nearest neighbors |
+| + BM25 hybrid retrieval γ=0.5 | 0.910 | 0.925 | 0.993 | Natural-question R@1 rises from 0.725 to 0.900 (held out); image queries are unaffected |
+| + cross-encoder reranking δ=1.0 | **0.935** | **0.948** | **0.993** | Natural R@1 0.900 → 0.925 (one more correct out of 40); about 35 ms extra per query |
 
-### BM25 权重 γ 怎么选的（`python -m src.evaluate --n 1000 --sweep-gamma`）
-| γ | 标题 R@1 | 去品牌标题 R@1 | 自然问题 R@1 | 自然问题 R@5 |
+### Choosing the BM25 weight γ (`python -m src.evaluate --n 1000 --sweep-gamma`)
+| γ | Title R@1 | No-brand title R@1 | Natural R@1 | Natural R@5 |
 |---|---|---|---|---|
-| 0（只用 CLIP） | 0.741 | 0.664 | 0.725 | 0.800 |
+| 0 (CLIP only) | 0.741 | 0.664 | 0.725 | 0.800 |
 | 0.1 | 0.817 | 0.794 | 0.800 | 0.850 |
 | 0.3 | 0.891 | 0.889 | 0.900 | 0.975 |
 | **0.5** | **0.910** | **0.925** | **0.900** | **0.975** |
 | 1.0 | 0.923 | 0.937 | 0.900 | 0.975 |
 | 1.5 | 0.922 | 0.937 | 0.925 | 0.975 |
 
-- γ 只在 title 和 noisy 两套题上调，自然问题作为 held-out 验证
-- 0.5 之后基本到顶，所以没有选更大的值：这三套题都包含商品名里的词，天然偏向关键词匹配。γ 太大时，模糊查询会掉进关键词陷阱。人工检查 6 条模糊查询的结果：γ=1.0 时，"something to keep kids busy on a long car ride" 按字面匹配到了 "Ride on Toy … Car"
-- 意外收获：BM25 让模糊查询也变好了。γ=0 时 "a dinosaur toy" 返回的是蜥蜴和鳄鱼，γ=0.5 时返回的是真正的恐龙玩具；"gift for a toddler who likes music"、"educational science kit" 的结果也明显更准
-- 为什么 CLIP 单独不够：CLIP 的文本编码器最多只读 77 个 token，擅长理解大意，不擅长精确匹配型号和品牌（比如 "E-flite 13G"、"DJI Tello"）
+- γ is tuned only on the title and noisy sets; the natural questions are the held-out check
+- Gains flatten after 0.5, so we didn't pick a larger value: all three sets contain words from the product name, which naturally favors keyword matching. With a large γ, vague queries fall into keyword traps. Manual check of 6 vague queries: at γ=1.0, "something to keep kids busy on a long car ride" literally matched "Ride on Toy … Car"
+- Bonus: BM25 also improved vague queries. At γ=0, "a dinosaur toy" returned lizards and crocodiles; at γ=0.5 it returned real dinosaur toys. "gift for a toddler who likes music" and "educational science kit" also got clearly better
+- Why CLIP alone isn't enough: CLIP's text encoder reads at most 77 tokens and is good at the gist but bad at exact model numbers and brands (e.g. "E-flite 13G", "DJI Tello")
 
-### 重排序权重 δ 怎么选的（`python -m src.evaluate --n 1000 --sweep-delta`）
-| δ | 标题 R@1 | 去品牌标题 R@1 | 自然问题 R@1 | ms/查询 |
+### Choosing the reranker weight δ (`python -m src.evaluate --n 1000 --sweep-delta`)
+| δ | Title R@1 | No-brand title R@1 | Natural R@1 | ms/query |
 |---|---|---|---|---|
-| 0（不重排） | 0.910 | 0.925 | 0.900 | 14 |
+| 0 (no reranking) | 0.910 | 0.925 | 0.900 | 14 |
 | 0.3 | 0.923 | 0.944 | 0.900 | 42 |
 | 0.5 | 0.927 | 0.942 | 0.900 | 41 |
 | **1.0** | **0.935** | **0.948** | **0.925** | 52 |
 | 2.0 | 0.939 | 0.947 | 0.900 | 50 |
-| 100（只看重排序分） | 0.945 | 0.949 | 0.875 | 49 |
+| 100 (reranker score only) | 0.945 | 0.949 | 0.875 | 49 |
 
-- 重排序模型是 `cross-encoder/ms-marco-MiniLM-L-6-v2`：把问题和商品文字放在一起读，判断这个商品是不是答案。比 CLIP / BM25 准，但每对都要跑一次模型，所以只重排前 30 个
-- 用"加权混合"而不是"直接用重排序分替换"：只看重排序分时标题题略好，但自然问题掉到 0.875，说明第一阶段的分数（尤其是 CLIP 和 BM25 的证据）仍然有用
-- δ 在 0.75–1.0 之后基本到顶，选 1.0。和 γ 一样只在标题两套题上调
-- 已知局限：ms-marco 模型偏向字面匹配，"something to keep kids busy on a long car ride" 仍然会排出 Ride-on 玩具车
-- 对比组员版本：他们用 MiniLM + BM25 + RRF + 重排序，每次查询约 550 ms；我们约 50 ms
+- The reranker is `cross-encoder/ms-marco-MiniLM-L-6-v2`: it reads the question and the product text together and judges whether the product is the answer. It is more accurate than CLIP / BM25, but it runs once per pair, so only the top 30 are reranked
+- We blend instead of replacing the score with the reranker's: reranker-only is slightly better on titles but drops natural questions to 0.875, so the stage-1 score (especially the CLIP and BM25 evidence) still helps
+- Gains flatten after δ ≈ 0.75–1.0, so we chose 1.0. Like γ, it is tuned only on the two title sets
+- Known limitation: the ms-marco model favors literal matches, so "something to keep kids busy on a long car ride" still ranks ride-on toy cars
+- Compared with a teammate's version: they use MiniLM + BM25 + RRF + reranking at about 550 ms per query; ours takes about 50 ms
 
-### 价格 / 类别过滤（`python -m src.filter_eval`）
-顾客经常会带条件问："LEGO sets under $20"、"baby products between $10 and $15"。
+### Price / category filters (`python -m src.filter_eval`)
+Shoppers often add constraints: "LEGO sets under $20", "baby products between $10 and $15".
 
-**怎么提取：**
-- **价格用正则，不用 LLM**：结果确定、几乎零延迟、容易测试。支持 under / below / less than / up to / over / at least / between … and … / $10-$15 / "20 dollars or less" / "budget of 100" 等说法。数字只有带 `$`、货币单位，或者问题里提到 price / cost / budget 时才算价格，所以 "toys for kids under 5"（年龄）、"1000 piece puzzle"、"up to 4 players" 都不会被当成价格
-- **类别用 LLM**，但只在问题里出现"部门类"词（baby products、office、kitchen、clothing……）时才调用，平时不多花时间。LLM 只能从目录里的 24 个顶级类别里选，而且只有顾客明确说了部门才设置。规则做不到这一点：比如 "play kitchen set" 其实是玩具，不属于 Home & Kitchen；"baby doll" 也在 Toys & Games 里
-- "toys" 故意不算部门词：Toys & Games 占了 2/3 的目录，加这个过滤没有意义，还会让几乎每个问题都多一次 LLM 调用
-- 价格那段话会从检索文本里删掉，免得 "$20" 干扰 CLIP / BM25
+**Extraction:**
+- **Price uses regex, not the LLM**: deterministic, near-zero latency, easy to test. Supports under / below / less than / up to / over / at least / between … and … / $10-$15 / "20 dollars or less" / "budget of 100", and more. A number only counts as a price if it has a `$` or currency word, or the question mentions price / cost / budget, so "toys for kids under 5" (age), "1000 piece puzzle" and "up to 4 players" are not read as prices
+- **Category uses the LLM**, but only when the question contains a department word (baby products, office, kitchen, clothing, …), so normal questions pay no extra time. The LLM can only pick from the catalog's 24 top-level categories, and only sets one when the shopper clearly names a department. Rules can't do this: "play kitchen set" is a toy, not Home & Kitchen, and "baby doll" is in Toys & Games too
+- "toys" is deliberately not a department word: Toys & Games is two-thirds of the catalog, so the filter adds nothing and would cost an extra LLM call on almost every question
+- The price phrase is removed from the retrieval text so "$20" doesn't confuse CLIP / BM25
 
-**怎么检索：** 有过滤条件时，**所有满足条件的商品都参与打分**（精确计算，约 50–90 ms），而不是只在 FAISS 候选里筛，所以不会因为符合条件的商品不在候选池里而漏掉。如果一个都不满足，就先放宽类别、再放宽价格，并让 LLM 明确告诉用户"没有完全符合的，这些是最接近的"。界面上会显示当前用了哪些过滤条件。
+**Retrieval:** with filters, **every product that passes them is scored** (exact computation, about 50–90 ms), instead of filtering only the FAISS candidates, so matching products are never missed because they weren't in the candidate pool. If nothing passes, the category is relaxed first, then the price, and the LLM is told to say clearly "nothing matches exactly; these are the closest". The UI shows which filters are in use.
 
-**结果：**
+**Results:**
 
-| 指标 | 结果 |
+| Metric | Result |
 |---|---|
-| 价格提取完全正确 | **36/36（1.000）** |
-| 类别提取完全正确 | 35/36（0.972），唯一错的是 "pet supplies for a cat" 没识别出 Pet Supplies |
-| 前 5 个结果满足条件的比例（24 道带条件的题） | 不过滤 0.450 → **过滤 1.000** |
-| 提取耗时 | 平均约 0.9 秒/题（全部来自类别的 LLM 调用；价格提取约 0 ms） |
+| Price extracted exactly right | **36/36 (1.000)** |
+| Category extracted exactly right | 35/36 (0.972); the only miss is "pet supplies for a cat" not mapped to Pet Supplies |
+| Share of top-5 results meeting the constraints (24 constrained questions) | no filters 0.450 → **with filters 1.000** |
+| Extraction time | about 0.9 s per question on average (all from the category LLM call; price extraction is about 0 ms) |
 
-- 36 道题包括：纯价格、价格陷阱（年龄、片数、人数、尺寸）、明确的部门、听起来像部门的玩具（play kitchen、baby doll、toy tool set）、以及没有条件的普通问题。组员版本用 LLM 同时提取价格和类别，36 题对了 35 题
-- 注意：这套题是开发过滤功能时我们自己写的，正则规则也是照着类似的说法写的，所以 1.000 偏乐观。真实用户的说法会更多样
-- 已知局限：没有价格的商品（1.5%）不会出现在价格过滤结果里；Uncategorized 的商品（8%）不会出现在类别过滤结果里；数据里有错误价格（比如一辆平衡车标价 $1.00）
+- The 36 questions cover: price only, price traps (age, piece count, players, size), explicit departments, toys that sound like departments (play kitchen, baby doll, toy tool set), and plain questions with no constraints. A teammate's version, which extracts both price and category with the LLM, got 35 of 36
+- Caveat: we wrote these questions ourselves while building the filters, and the regex was written for similar phrasings, so 1.000 is optimistic. Real users phrase things in more ways
+- Known limitations: products without a price (1.5%) never appear in price-filtered results; Uncategorized products (8%) never appear in category-filtered results; some prices in the data are wrong (e.g. a balance bike listed at $1.00)
 
-### 数据发现
-- 有 13 列 100% 为空（Brand Name、List Price、Product Description 等），真正有用的字段只有 Name、Category、Selling Price、About Product、Product Specification、Technical Details
-- 约 2/3 的商品是 Toys & Games，几乎没有电子产品，所以作业里的 Galaxy S21、Echo Dot 等示例问题在这个数据集里查不到。系统会诚实地回答"没有相关信息"
-- 有 77 组重复商品；部分商品的图片和名称对不上（比如名字是 T 恤，图片却是无人机）
-- 9954 / 10001 张图片下载成功
+### Data findings
+- 13 columns are 100% empty (Brand Name, List Price, Product Description, etc.); the useful fields are only Name, Category, Selling Price, About Product, Product Specification and Technical Details
+- About two-thirds of the products are Toys & Games and there are almost no electronics, so the assignment's example questions (Galaxy S21, Echo Dot, etc.) can't be answered from this dataset. The system honestly says it has no information
+- There are 77 groups of duplicate products, and some images don't match their names (e.g. a product named as a T-shirt with a drone picture)
+- 9,954 / 10,001 images downloaded successfully
 
-### 踩过的坑
-- 用作业例子的原话提问，CLIP 会被"can you show me a picture of"这类句式干扰，所以检索前先去掉这些句式词
-- few-shot 示例里写的商品被 LLM 当成真实商品回答出来了。解决办法：示例改用和玩具无关的类别，标注 `[FORMAT EXAMPLE]`，并在 system prompt 里禁止引用示例中的商品
-- transformers 5.x 里 `get_text_features` 不再直接返回 tensor（已做兼容处理）
-- Ollama 默认上下文只有 4096 token，已调到 8192
-- "show me" 类问题：界面展示的是前 3 个商品的图片，但 LLM 的文字回答描述的是第 4 个。现在会在问题后面附一句说明，告诉模型 [1]–[3] 的图片会展示给用户，让它介绍这三个
-- 问"这是什么、怎么用"时，模型会自己编使用步骤（比如给 RC 车零件写 1-2-3-4 安装步骤，说泳池拖鞋可以"在水面上滑行"），商品描述里其实没有这些。修法：system prompt 规定只能复述描述里写了的用途和步骤，没写就直说；图片问题里识别出的那个商品给完整描述（其他商品仍然截短）；还发现 few-shot 的图片示例本身就在"推测用途"（描述里没写"切菜"，示例回答却写了），也一并改掉。改完后 8 道图片题里编造的步骤基本消失；Llama 变得偏保守，有时描述里提到了说明书也会说"没有使用说明"
-- 图片评估一开始用的是索引里的同一张图，R@1 = 0.993 太乐观。改用第 2 张图后只有 0.43，这才是真实水平
-- 价格过滤加上之后，"Show me LEGO sets under $20" 的图片展示的是前 3 个商品，文字却挑了 5 个里最便宜的 3 个来介绍。光加指令不够，最后改成"给图片的请求只把那 3 个商品交给 LLM"，从结构上保证文字和图片一致
-- 本地评估时如果同时开着游戏，GPU 被占用，Ollama 请求会超时导致整轮评估作废。现在请求会自动重试，并且先把所有回答存成检查点，可以用 `--judge-only` 只重新打分
+### Problems we hit
+- When asking with the assignment's exact wording, phrases like "can you show me a picture of" distracted CLIP, so these phrases are stripped before retrieval
+- The LLM answered with products from the few-shot examples as if they were real. Fix: examples now use categories unrelated to toys, are marked `[FORMAT EXAMPLE]`, and the system prompt forbids mentioning their products
+- In transformers 5.x, `get_text_features` no longer returns a tensor directly (handled)
+- Ollama's default context is only 4,096 tokens; raised to 8,192
+- "Show me" questions: the UI showed pictures of the top 3 products but the LLM's text described the 4th. A note is now appended to the question telling the model that pictures of [1]–[3] are shown to the user and to introduce those three
+- For "what is this and how do I use it", the model invented usage steps (e.g. 1-2-3-4 install steps for an RC car part, or saying pool slides "glide on the water"), none of which were in the description. Fix: the system prompt only allows restating uses and steps the description states, and otherwise saying there are none; the identified product of an image question gets its full description (others stay truncated); and the few-shot image example itself was "guessing uses" (the description never said "chopping", but the example answer did), so it was fixed too. Afterwards the invented steps on the 8 image questions mostly disappeared; Llama became somewhat cautious and sometimes says "no usage instructions" even when the description mentions a manual
+- The image evaluation first used the same indexed image, so R@1 = 0.993 was far too optimistic. With the second image it is only 0.43, which is the real level
+- After adding price filters, "Show me LEGO sets under $20" showed pictures of the top 3 products while the text introduced the 3 cheapest of 5. An instruction alone wasn't enough, so "show me" requests now pass only those 3 products to the LLM, which keeps text and pictures consistent by construction
+- When a game was running during local evaluation, the GPU was busy, Ollama requests timed out and the whole run was wasted. Requests now retry automatically, all answers are saved to a checkpoint first, and `--judge-only` re-scores without regenerating
 
-## 回答质量评估（`python -m src.answer_eval`）
+## Answer-quality evaluation (`python -m src.answer_eval`)
 
-题库共 60 题，固定保存在 `data/processed/answer_eval_questions.json`，每种模式都用同一套题：
-- **text（40 题）**：随机抽商品，让 LLM 根据商品描述写一个"顾客会问的问题 + 参考答案"，问题里必须写出商品名
-- **image（10 题）**：上传商品图片提问"What is this product and what is it used for?"。**优先用第 2 张图**（10 题里 7 题有可用的第 2 张图，其余 3 题只能用索引里那张），结果 CSV 的 `image_source` 列记录用的是哪张
-- **unanswerable（10 题）**：问目录里没有的商品（Galaxy S21、AirPods Pro、Dyson V11……），检验机器人会不会编造
+The question set has 60 questions, saved in `data/processed/answer_eval_questions.json`; every mode uses the same set:
+- **text (40)**: random products; an LLM reads the description and writes a "shopper question + reference answer". The question must name the product
+- **image (10)**: upload a product image and ask "What is this product and what is it used for?". **The second image is used when available** (7 of 10 have a usable second image; the other 3 use the indexed image). The `image_source` column of the results CSV records which image was used
+- **unanswerable (10)**: ask about products not in the catalog (Galaxy S21, AirPods Pro, Dyson V11, …) to test whether the bot makes things up
 
-评分：**裁判是 Qwen2.5-7B，和生成回答的 Llama-3.1-8B 不是同一个模型**，避免"自己给自己打分"。裁判能看到正确商品的描述、参考答案和机器人实际看到的检索结果，打出三项 1–5 分：correctness（答对没有）、faithfulness（有没有编造内容）、relevance（有没有切题）。评估先用 Llama 生成全部回答（存成检查点），再统一让 Qwen 打分，免得两个模型在 8GB 显存里来回切换。
+Scoring: **the judge is Qwen2.5-7B, a different model from the answer model Llama-3.1-8B**, to avoid self-grading. The judge sees the correct product's description, the reference answer and the retrieval results the bot actually saw, and gives three 1–5 scores: correctness (is it right), faithfulness (did it invent anything) and relevance (is it on topic). Llama first generates all answers (saved as a checkpoint), then Qwen grades them all, so the two models don't keep swapping in 8 GB of VRAM.
 
-最终版本（CLIP + BM25 + 重排序，Qwen 当裁判）：
+Final version (CLIP + BM25 + reranking, Qwen as judge):
 
-| 模式 | 类型 | 检索命中 | 正确性 | 忠实度 | 相关性 | 拒答率 | 幻觉率 |
+| Mode | Type | Retrieval hit | Correctness | Faithfulness | Relevance | Refusal rate | Hallucination rate |
 |---|---|---|---|---|---|---|---|
 | zero-shot | text | 0.97 | **4.78** | 4.78 | 4.97 | – | – |
 | one-shot | text | 0.97 | 4.75 | 4.78 | 4.97 | – | – |
@@ -224,64 +224,64 @@ hubness、BM25 和重排序都只作用于文字查询，所以图片那一列�
 | zero-shot | image | 0.80 | 3.70 | 3.80 | 3.80 | – | – |
 | one-shot | image | 0.80 | 3.80 | 3.80 | 3.80 | – | – |
 | few-shot | image | 0.80 | 3.80 | 3.80 | 3.80 | – | – |
-| 三种模式 | unanswerable | – | – | – | – | **1.00** | **0.00** |
+| all three modes | unanswerable | – | – | – | – | **1.00** | **0.00** |
 
-**换裁判前后对比**（同一批 180 个回答，分别让两个裁判打分，`--judge-only`）：
+**Before and after changing the judge** (the same 180 answers graded by both judges, `--judge-only`):
 
-| | Qwen2.5-7B 裁判 | Llama-3.1-8B 裁判（自己评自己） | 两个裁判打分完全一致的比例 |
+| | Qwen2.5-7B judge | Llama-3.1-8B judge (self-grading) | Exact agreement between judges |
 |---|---|---|---|
-| 正确性（text + image） | 4.55 | 4.47 | 81% |
-| 忠实度 | 4.58 | 4.76 | 91% |
-| 相关性 | 4.72 | 4.73 | 93% |
-| 拒答率 / 幻觉率 | 1.00 / 0.00 | 1.00 / 0.00 | – |
+| Correctness (text + image) | 4.55 | 4.47 | 81% |
+| Faithfulness | 4.58 | 4.76 | 91% |
+| Relevance | 4.72 | 4.73 | 93% |
+| Refusal / hallucination rate | 1.00 / 0.00 | 1.00 / 0.00 | – |
 
-- **自我偏好很小。** Llama 给自己的回答打的正确性反而略低；只有忠实度高了 0.18。所以之前用 Llama 自评得到的结论基本成立
-- **两个裁判都会误判。** 人工抽查 Qwen 打低分的 2 道 text 题，回答其实都是对的：Battat 飞机"需要 2 节 AA 电池"（参考答案也是这么写的）被打 3 分；Funko 公仔"3 3/4 英寸高"（商品描述原文）被打 3 分、忠实度 1 分。所以表中数字是偏保守的估计
-- 两个裁判的原始结果：`answer_eval_results.csv`（Qwen）和 `answer_eval_results_selfjudge.csv`（Llama）
+- **Self-preference is small.** Llama actually gave its own answers slightly lower correctness; only faithfulness was 0.18 higher. So the earlier conclusions from Llama self-grading mostly hold
+- **Both judges make mistakes.** We manually checked the 2 text questions Qwen scored low, and both answers were actually right: the Battat airplane "needs 2 AA batteries" (the reference answer says the same) got a 3, and a Funko figure "3 3/4 inches tall" (verbatim from the description) got a 3 with faithfulness 1. So the numbers in the table are conservative
+- Raw results from both judges: `answer_eval_results.csv` (Qwen) and `answer_eval_results_selfjudge.csv` (Llama)
 
-**混合检索前后对比**（同一套 60 题，zero-shot，Llama 裁判，image 题当时用的是索引里的图）：
+**Before and after hybrid retrieval** (same 60 questions, zero-shot, Llama judge, image questions still used the indexed image then):
 
-| | 只用 CLIP | CLIP + BM25 |
+| | CLIP only | CLIP + BM25 |
 |---|---|---|
-| text 检索命中率 | 0.80 | **0.975** |
-| text 正确性 | 4.10 | **4.65** |
-| text 相关性 | 4.38 | **4.88** |
-| 检索没命中的题数（40 题中） | 8 | 1 |
+| Text retrieval hit rate | 0.80 | **0.975** |
+| Text correctness | 4.10 | **4.65** |
+| Text relevance | 4.38 | **4.88** |
+| Questions with a retrieval miss (of 40) | 8 | 1 |
 
-原始结果分别保存在 `answer_eval_*_clip_only.*` 和 `answer_eval_*_llama_judge.*`。
+Raw results are in `answer_eval_*_clip_only.*` and `answer_eval_*_llama_judge.*`.
 
-延迟：每题约 4 秒（Llama-3.1-8B 本地生成）。评估时电脑上同时开着游戏，实际空闲时会更快。检索本身每次约 50 ms。
+Latency: about 4 seconds per question (Llama-3.1-8B generating locally). A game was running during evaluation, so it is faster on an idle machine. Retrieval itself takes about 50 ms.
 
-**结论**
-- **文字问题基本解决了。** 检索命中率 0.975，正确性约 4.75。唯一没命中的是 "What material is the MightySkins skin made of?"，这个问题本身太含糊，MightySkins 有上百款
-- **图片问题是现在最弱的地方。** 改用第 2 张图后，图片题正确性从约 5.0 降到约 3.8，和检索评估里第 2 张图 R@1 = 0.43 一致。10 题里：2 题检索没找到（画笔、生日横幅），1 题正确商品在前 5 但不在第 1，LLM 按第 1 个回答了；其余 7 题都答对了。要改进得从识图入手（更大的 CLIP 模型，或者用视觉语言模型先描述图片）
-- **三种 prompt 模式几乎打平。** 这是逐步修改 prompt 之后的结果。修改前的小样本里，few-shot 的图片题正确性只有 2.7（见下）
-- **从不编造。** 10 道"目录里没有"的题全部正确拒答，幻觉率为 0。few-shot 的拒答更长（平均 8 词，会顺带推荐替代品），zero-shot 只有 5 词
+**Conclusions**
+- **Text questions are mostly solved.** Retrieval hit rate is 0.975 and correctness is about 4.75. The only miss is "What material is the MightySkins skin made of?", which is too vague: there are hundreds of MightySkins products
+- **Image questions are the weakest part.** With the second image, image correctness drops from about 5.0 to about 3.8, consistent with the second-image R@1 of 0.43 in the retrieval evaluation. Of the 10: 2 were not retrieved (a paintbrush, a birthday banner), 1 had the right product in the top 5 but not first and the LLM answered about the first; the other 7 were correct. Improvements have to come from image recognition (a larger CLIP model, or a vision-language model that describes the image first)
+- **The three prompt modes are nearly tied.** This is after several prompt revisions. Before them, few-shot image correctness in a small sample was only 2.7 (see below)
+- **It never makes things up.** All 10 "not in catalog" questions were correctly refused, with a hallucination rate of 0. Few-shot refusals are longer (8 words on average, often suggesting alternatives); zero-shot refusals are 5 words
 
-### Prompt 迭代过程（小样本 5 道 text + 3 道 image，可以写进报告）
-| 版本 | image 正确性（zero / one / few） | 发现 |
+### Prompt iterations (small sample of 5 text + 3 image questions, useful for the report)
+| Version | Image correctness (zero / one / few) | Finding |
 |---|---|---|
-| 初版 | 4.5 / 2.0 / 2.5 | 检索 top-1 是对的，但 LLM 描述了 [2]、[3] 号商品 |
-| 加提示"[1] 是最接近的匹配" | 5.0 / 5.0 / 2.7 | zero-shot 和 one-shot 好了；few-shot 仍然出错（示例全是文字题），而且这条提示让 text 题在正确商品排第 5 时也去答 [1] |
-| 再加一个图片题 few-shot 示例 | – / – / 2.7 | 没用，仍然描述错误的商品 |
-| **改结构**：单独放一个 IDENTIFIED PRODUCT 区块，其余商品放进 OTHER SIMILAR PRODUCTS；text 题去掉"[1] 最好"的提示 | **5.0 / 5.0 / 5.0** | 对 8B 模型来说，调整上下文结构比加文字指令可靠得多 |
+| First version | 4.5 / 2.0 / 2.5 | Retrieval top-1 was right, but the LLM described product [2] or [3] |
+| Add the hint "[1] is the closest match" | 5.0 / 5.0 / 2.7 | Zero-shot and one-shot fixed; few-shot still wrong (all examples were text questions), and the hint made text questions answer about [1] even when the right product was at [5] |
+| Add an image-question few-shot example | – / – / 2.7 | No help; still described the wrong product |
+| **Change the structure**: a separate IDENTIFIED PRODUCT block, other products under OTHER SIMILAR PRODUCTS; remove the "[1] is best" hint for text questions | **5.0 / 5.0 / 5.0** | For an 8B model, restructuring the context is far more reliable than adding instructions |
 
-另外，题目生成本身也迭代过：初版生成的问题写成"What is the material of **this** piggy bank?"，没指明是哪个商品，根本检索不到；参考答案有时只写一个字段名 "About Product"。现在要求问题必须包含品牌和商品类型，禁止用 this / these / it 指代，参考答案至少 6 个词，不合格就重新生成。
+Question generation was also iterated: the first version produced questions like "What is the material of **this** piggy bank?", which don't say which product and can't be retrieved, and reference answers were sometimes just a field name like "About Product". Questions must now include the brand and product type, may not use this / these / it, and reference answers must be at least 6 words; failing ones are regenerated.
 
-## 待做 / 可做的实验
-- [ ] Part 1：比较不同 `DESCRIPTION_FIELDS` / `embed_text` 组合对 Recall 的影响
-- [ ] Part 2：比较 CLIP ViT-B/32 和 ViT-L/14
-- [x] Part 2：比较 RRF 和相似度融合（见上表）
-- [x] Part 2：用 LLM 生成自然语言问题，作为更真实的测试集（40 道 natural 题）
-- [x] Part 2：用第 2 张图做公平的图片检索评估
-- [x] Part 3：比较 zero-shot / few-shot 的回答质量（LLM-as-judge，见上）
-- [x] Part 3：换一个不同的裁判模型（Qwen2.5-7B），并和自评结果对比
-- [ ] Part 3：人工标注 30 题来校准裁判（两个裁判都抽到过误判）
-- [x] Part 2：混合检索（CLIP + BM25 关键词），见上
-- [x] Part 2：cross-encoder 重排序（见上）
-- [x] Part 2/3：价格和类别过滤（见上）
-- [ ] Part 3：回答评估题库里加入带过滤条件的问题、对比题和推荐题
-- [ ] Part 2：检索前用 LLM 改写查询，解决"car ride"这类语义查询的问题（重排序没解决）
-- [ ] Part 2：提升第 2 张图的识图效果（CLIP ViT-L/14，或者用多张图建索引）
-- [ ] Part 3（加分）：用视觉语言模型（LLaVA / Llama-3.2-Vision）给上传的图片生成描述，再参与检索
-- [ ] 报告：架构图、困难与解决办法、未来改进方向
+## To do / possible experiments
+- [ ] Part 1: compare `DESCRIPTION_FIELDS` / `embed_text` combinations for their effect on Recall
+- [ ] Part 2: compare CLIP ViT-B/32 and ViT-L/14
+- [x] Part 2: compare RRF and similarity fusion (see table above)
+- [x] Part 2: use LLM-generated natural questions as a more realistic test set (40 natural questions)
+- [x] Part 2: fair image-retrieval evaluation with the second image
+- [x] Part 3: compare zero-shot / few-shot answer quality (LLM-as-judge, see above)
+- [x] Part 3: switch to a different judge model (Qwen2.5-7B) and compare with self-grading
+- [ ] Part 3: hand-label 30 questions to calibrate the judge (both judges made mistakes in spot checks)
+- [x] Part 2: hybrid retrieval (CLIP + BM25 keywords), see above
+- [x] Part 2: cross-encoder reranking (see above)
+- [x] Part 2/3: price and category filters (see above)
+- [ ] Part 3: add filtered, comparison and recommendation questions to the answer-eval set
+- [ ] Part 2: rewrite queries with an LLM before retrieval to handle semantic queries like "car ride" (reranking didn't fix it)
+- [ ] Part 2: improve second-image recognition (CLIP ViT-L/14, or index several images per product)
+- [ ] Part 3 (bonus): caption uploaded images with a vision-language model (LLaVA / Llama-3.2-Vision) and use the caption in retrieval
+- [ ] Report: architecture diagram, challenges and solutions, future work
