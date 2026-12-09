@@ -47,6 +47,25 @@ def clean_query(text: str) -> str:
     return cleaned or text
 
 
+FOLLOWUP_PRONOUN = re.compile(r"(?i)\b(it|its|it's|this|that|they|them|these|those|this one|that one)\b")
+# Words that carry no product information in a follow-up ("how much is it", "does it come in blue?" keeps "blue", "come").
+FOLLOWUP_NOISE = set(
+    "how much many what which who where when why is are was were do does did can could would will should the a an "
+    "it its it's this that they them these those one ones of for to in on with about there price cost costs costing "
+    "much expensive cheap tell me please you your any have has good old year years age".split()
+)
+
+
+def is_followup(question: str) -> bool:
+    """'How much is it?' / 'Is that one waterproof?': refers back to the last products and names none of its own.
+    Searching the catalog on such a question returns unrelated products, so the previous turn's products are reused."""
+    if not FOLLOWUP_PRONOUN.search(question):
+        return False
+    words = re.findall(r"[a-z0-9']+", question.lower())
+    content = [w for w in words if w not in FOLLOWUP_NOISE]
+    return len(content) <= 2
+
+
 def split_comparison(question: str) -> list[str]:
     """'Compare the Echo Dot with the Nest Mini' -> ['the Echo Dot', 'the Nest Mini']."""
     q = re.sub(r"(?i)^.*?\b(compare|difference between)\b", "", question).strip(" ?.")
@@ -96,9 +115,19 @@ class RagPipeline:
         return self.retriever.search(text=clean_query(question) if question else None, image=image, k=k)
 
     def answer(self, question: str, image: Image.Image | None = None, k: int = 5,
-               prompt_mode: str = "few-shot", history: list[dict] | None = None) -> RagResponse:
+               prompt_mode: str = "few-shot", history: list[dict] | None = None,
+               prev_hits: list[Hit] | None = None, prev_intent: str | None = None) -> RagResponse:
         question = (question or "").strip() or "What is this product and how is it used?"
         intent = detect_intent(question, image is not None)
+
+        # Follow-up about the products already on screen ("How much is it?"): answer from the same products.
+        # The question itself has no product words, so a fresh search would return unrelated items.
+        if image is None and prev_hits and is_followup(question):
+            followup_of_image = prev_intent == "image_query"
+            messages = build_messages(question, [h.product for h in prev_hits[:k]], mode=prompt_mode,
+                                      history=history, image_uploaded=followup_of_image)
+            # keep the previous intent so a second follow-up still knows the products came from a photo
+            return RagResponse(answer=chat(messages), intent=prev_intent or "info", hits=prev_hits[:k])
 
         # Price / category constraints ("under $30", "baby products"). Not for comparisons of named products.
         f = None

@@ -110,25 +110,30 @@ if prompt or (uploaded and st.sidebar.button("Ask about this image")):
         st.markdown(question)
 
     history = [{"role": m["role"], "content": m["content"]} for m in st.session_state.messages]
+    last = next((m for m in reversed(st.session_state.messages) if m.get("rag_hits")), None)
     st.session_state.messages.append({"role": "user", "content": question, "image": image})
 
     with st.chat_message("assistant"):
         with st.spinner("Searching products..."):
             try:
                 res = pipeline.answer(question, image=image, k=top_k,
-                                      prompt_mode=prompt_mode, history=history)
-                answer, show_images = res.answer, res.show_images
+                                      prompt_mode=prompt_mode, history=history,
+                                      prev_hits=last["rag_hits"] if last else None,
+                                      prev_intent=last.get("intent") if last else None)
+                answer, show_images, rag_hits, intent = res.answer, res.show_images, res.hits, res.intent
                 hits = [{"product": h.product, "score": h.score} for h in res.hits]
                 filters = res.filters.describe() if res.filters else None
                 relaxed = res.filters.relaxed if res.filters else None
             except Exception as e:
                 answer, show_images, hits, filters, relaxed = f"⚠️ Error: {e}", False, [], None, None
+                rag_hits, intent = [], None
         render_filters(filters, relaxed)
         st.markdown(answer)
         render_hits(hits, show_images)
 
     st.session_state.messages.append({"role": "assistant", "content": answer, "hits": hits,
-                                      "show_images": show_images, "filters": filters, "relaxed": relaxed})
+                                      "show_images": show_images, "filters": filters, "relaxed": relaxed,
+                                      "rag_hits": rag_hits, "intent": intent})
     if image is not None:  # reset the uploader so the image isn't reused next turn
         st.session_state.uploader_key += 1
         st.rerun()
